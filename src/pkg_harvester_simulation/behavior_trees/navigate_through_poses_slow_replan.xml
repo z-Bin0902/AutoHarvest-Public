@@ -1,0 +1,51 @@
+<!--
+  navigate_through_poses for the car-like harvester, Stage 6 (Omega coverage +
+  active obstacle avoidance). Three-layer behaviour:
+
+    1. GLOBAL/LOCAL PLANNER: ComputePathThroughPoses (Smac GridBased) replans
+       through the remaining coverage poses at 1 Hz, routing around obstacles in
+       the costmap. RemovePassedGoals drops poses already passed so it stays cheap
+       and never plans backward.
+    2. WINDOWING: TruncatePathLocal cuts the global path down to a short forward
+       window around the robot every tick. This is what lets the pure-pursuit
+       controller follow a self-folding Omega path without "cutting the loop"
+       (it only ever sees a short forward arc, never the fold-back).
+    3. CONTROLLER: FollowPath (Regulated Pure Pursuit) tracks the local window at
+       20 Hz and emergency-stops on imminent collision.
+
+  Recovery: no Spin (car cannot rotate in place); short BackUp to make space.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="1.0">
+          <RecoveryNode number_of_retries="1" name="ComputePathThroughPoses">
+            <Sequence name="ComputeAndPrune">
+              <RemovePassedGoals input_goals="{goals}" output_goals="{goals}" radius="1.0"/>
+              <ComputePathThroughPoses goals="{goals}" path="{path}" planner_id="GridBased"/>
+            </Sequence>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <TruncatePathLocal input_path="{path}" output_path="{path_local}"
+                           distance_forward="6.0" distance_backward="1.5"
+                           robot_frame="base_footprint"/>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path_local}" controller_id="FollowPath"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearingActions">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Wait wait_duration="5"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

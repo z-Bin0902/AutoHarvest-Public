@@ -1,0 +1,55 @@
+# ============================================================================
+# [DEPRECATED 2026-07-30] 请勿使用本文件，改用 hardware_robin_w1g.yaml
+#
+# 本文件是 2026-07-13 的早期版本，写于 Robin W1G 参数确定之前：
+#   scan_line / N_SCANS = 128  <-- 错误，Robin W1G 实为 194（70 度 / 0.36 度）
+# 误用会让 Point-LIO 按错误线数解析点云。
+# 权威真机配置：config/hardware_robin_w1g.yaml + launch/hardware_robin_w1g.launch.py
+# 保留本文件仅为历史参考，勿据此启动。
+# ============================================================================
+# Point-LIO 真实硬件配置（Seyond LiDAR）
+# 基于验证结果：timestamp (float64), scan_id (uint16), 频率 10Hz
+
+common:
+  lid_topic: "/iv_points"              # Seyond 点云 topic
+  imu_topic: "/imu/data"               # IMU topic（待确认）
+  time_sync_en: false                  # 禁用时间同步（使用点云自带时间戳）
+  time_offset_lidar_to_imu: 0.0        # LiDAR 到 IMU 时间偏移
+
+preprocess:
+  lidar_type: 1                        # 1 = Velodyne/通用格式
+  scan_line: 128                       # Seyond 扫描线数（根据型号调整：32/64/128）
+  scan_rate: 10                        # 扫描频率 10 Hz
+  timestamp_unit: 0                    # 0 = 秒（datatype 8 = float64）
+  
+  blind: 0.5                           # 盲区 0.5 米
+  inf_bound: 10                        # 无效点距离下限
+  N_SCANS: 128                         # 与 scan_line 一致
+  
+  point_filter_num: 3                  # 点云降采样（3 = 适中）
+  feature_extract_enable: false        # 不提取特征（直接用原始点）
+
+mapping:
+  acc_cov: 0.1                         # 加速度协方差
+  gyr_cov: 0.1                         # 陀螺仪协方差
+  b_acc_cov: 0.0001                    # 加速度 bias 协方差
+  b_gyr_cov: 0.0001                    # 陀螺仪 bias 协方差
+  
+  fov_degree: 180                      # 视场角（度）
+  det_range: 100.0                     # 检测范围 100 米（农业场景）
+  extrinsic_est_en: true               # 启用外参在线估计
+  extrinsic_T: [0, 0, 0]               # LiDAR 到 IMU 平移（初值）
+  extrinsic_R: [1, 0, 0,
+                0, 1, 0,
+                0, 0, 1]               # LiDAR 到 IMU 旋转（初值）
+  
+  filter_size_surf: 0.5                # 体素滤波 0.5 米
+  filter_size_map: 0.5
+  cube_side_length: 200                # ikd-Tree 地图边长 200 米
+  runtime_pos_log_enable: false        # 禁用位置日志（减少 IO）
+
+publish:
+  path_en: true                        # 发布轨迹
+  scan_publish_en: true                # 发布去畸变点云
+  dense_publish_en: false              # 禁用稠密地图（节省带宽）
+  scan_bodyframe_pub_en: true          # 发布 body 坐标系点云

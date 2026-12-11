@@ -1,0 +1,57 @@
+# Four-class rule prototype; no ADE20K remapping or agricultural training.
+schema_version: 1
+taxonomy_id: autohar_work_area_v1
+status: fixed_rule_prototype_not_accuracy_validated
+active_model_uses_this_taxonomy: false
+class_count: 4
+classes:
+- id: 0
+  name: unharvested_rice
+  display_name: 未收获的水稻
+  color_rgb:
+  - 46
+  - 160
+  - 67
+- id: 1
+  name: road
+  display_name: 道路
+  color_rgb:
+  - 55
+  - 126
+  - 184
+- id: 2
+  name: harvested_area
+  display_name: 已经收获的区域
+  color_rgb:
+  - 230
+  - 174
+  - 45
+- id: 3
+  name: other
+  display_name: 其他
+  color_rgb:
+  - 180
+  - 70
+  - 160
+  examples:
+  - 树木
+  - 杂草
+  - 田埂
+  - 动物
+  - 车辆
+  - 房屋
+unknown:
+  runtime_label: 65535
+  display_name: 未知
+  color_rgb:
+  - 90
+  - 90
+  - 90
+  is_semantic_class: false
+policy:
+  merge_requires_spatial_connection_and_compatible_evidence: true
+  maximum_semantic_region_extent_m: null
+  map_unsupported_predictions_to_other: false
+  ade20k_remapping: null
+  semantic_class_is_not_obstacle_or_traversability: true
+active_rule_classifier_uses_this_taxonomy: true

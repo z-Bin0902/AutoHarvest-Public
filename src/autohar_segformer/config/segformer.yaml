@@ -1,0 +1,14 @@
+segformer:
+  ros__parameters:
+    image_topic: /camera/image_color
+    # Reliable RGB publisher by default; image_proc uses best_effort (see package guide).
+    image_reliability: reliable
+    device: cuda
+    precision: float32
+    input_height: 512
+    input_width: 512
+    max_rate_hz: 1.0
+    # 0.0 shows all native model predictions; not an agricultural acceptance gate.
+    confidence_threshold: 0.0
+    publish_overlay: true
+    overlay_alpha: 0.5

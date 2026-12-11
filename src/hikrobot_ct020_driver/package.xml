@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hikrobot_ct020_driver</name>
+  <version>0.3.0</version>
+  <description>
+    Hikrobot MV-CT020G-60GC01-MAX GigE camera driver built on open-source
+    libaravis (no vendor SDK). Free-run acquisition with ROS-standard
+    intrinsic-calibration plumbing (camera_info_url + set_camera_info) and
+    launch integration with the separate CT020 trigger package.
+  </description>
+  <maintainer email="z-Bin0902@users.noreply.github.com">zbin</maintainer>
+  <license>MIT</license>
+
+  <depend>rclpy</depend>
+  <depend>rcl_interfaces</depend>
+  <depend>sensor_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>hikrobot_ct020_interfaces</depend>
+  <exec_depend>hikrobot_ct020_trigger</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>python3-gi</exec_depend>
+  <exec_depend>aravis-dev</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <!-- ct020_view.launch.py 可视化用（去畸变 + 显示） -->
+  <exec_depend>camera_calibration</exec_depend>
+  <exec_depend>image_proc</exec_depend>
+  <exec_depend>rclcpp_components</exec_depend>
+  <exec_depend>rqt_image_view</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rosbag2</exec_depend>
+  <exec_depend>rmw_fastrtps_cpp</exec_depend>
+  <exec_depend>autohar_gnss_nav_visualizer</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

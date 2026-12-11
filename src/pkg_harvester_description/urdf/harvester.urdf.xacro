@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+  Top-level xacro for the combine harvester URDF.
+
+  Tree layout:
+    base_link  (virtual)
+    └── chassis_frame
+        ├── drive_wheel_fl / drive_wheel_fr            (continuous, front drive)
+        ├── steer_knuckle_rl / steer_knuckle_rr        (revolute,   rear steer)
+        │   └── steer_wheel_rl / steer_wheel_rr        (continuous, rear wheels)
+        ├── cabin_body                                  (fixed)
+        ├── tank_body                                   (fixed)
+        └── header_feeder_house                         (revolute,   lift)
+
+  Numeric values are pinned here (and in config/dimensions.yaml). Sub-files
+  reference the ${pkg} property defined in common.xacro for package:// URIs.
+
+  Build / preview:
+    ros2 launch pkg_harvester_description view.launch.py
+    xacro harvester.urdf.xacro > /tmp/harvester.urdf   # one-shot expansion
+-->
+<robot name="harvester" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/common.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/chassis.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/body.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/wheels.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/header.xacro"/>
+
+</robot>

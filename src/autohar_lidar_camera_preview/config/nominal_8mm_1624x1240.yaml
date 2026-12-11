@@ -1,0 +1,58 @@
+/**:
+  ros__parameters:
+    # The preview node requires this sentinel for the nominal K/D model.
+    calibration_state: "uncalibrated_nominal_preview_only"
+    intrinsics_source: "8mm_nominal_from_3p45um_pixel_pitch"
+    extrinsics_source: "manual_field_overlay_20261125_1244_r2"
+
+    image_topic: "/camera/image_color"
+    cloud_topic: "/iv_points"
+    output_topic: "/camera/lidar_overlay_nominal"
+    adjusted_image_topic: "/camera/image_color_adjusted"
+    publish_overlay: true
+    publish_adjusted_image: false
+    expected_image_width: 1624
+    expected_image_height: 1240
+    expected_camera_frame: "camera_optical_link"
+    expected_lidar_frame: "lidar_link"
+
+    # Nominal pinhole model only. Focus is not locked and no K/D calibration
+    # exists, so these values are unsuitable for measurement or acceptance.
+    fx: 2318.840579710145
+    fy: 2318.840579710145
+    cx: 811.5
+    cy: 619.5
+    distortion_coefficients: [0.0, 0.0, 0.0, 0.0, 0.0]
+
+    # p_camera_optical = R_camera_lidar * p_lidar + t_camera_lidar_m
+    # /iv_points is already FLU (x forward, y left, z up). The uploaded W1G
+    # native-axis drawing must not be applied a second time.
+    # Resolved from rigid_mount.yaml for direct use as ROS parameters.
+    r_camera_lidar: [-0.005576796692657, -0.999686672789011,  0.024401958664935,
+                      0.049599453210329, -0.024648830546466, -0.998464986563839,
+                      0.998753620058463, -0.004357912427761,  0.049721373868658]
+    camera_center_in_lidar_m: [-0.046, -0.013, -0.125]
+    # t = -R * camera_center_in_lidar_m; the node checks this identity.
+    t_camera_lidar_m: [-0.010202214561002, -0.122846983269909, 0.052101185394711]
+
+    # Projection and occlusion keep using camera optical Z through 100 m.
+    # Color uses the original LiDAR Euclidean range, not camera depth:
+    # <1 m / [1,1.2) -> bin 0; [69.8,70) -> bin 344; >=70 -> bin 345.
+    # Fixed colors across frames and clean/INVALID diagnostic replay.
+    # gradient_enhanced adds 25% color travel to the continuous gradient.
+    # Points beyond the color range are retained with the terminal color.
+    min_camera_depth_m: 0.5
+    max_camera_depth_m: 100.0
+    color_min_range_m: 1.0
+    color_max_range_m: 70.0
+    color_range_step_m: 0.2
+    color_scheme: "gradient_enhanced"
+    max_pair_delta_s: 0.06
+    max_output_rate_hz: 10.0
+    max_points: 80000
+    point_stride: 1
+    point_radius_px: 2
+    watermark_scale: 2
+    # Preview-only post-debayer multiplier. It never changes the bag or the
+    # camera's recorded hardware gain; values below 1.0 darken the background.
+    display_gain: 1.0

@@ -1,0 +1,95 @@
+<?xml version="1.0"?>
+<!-- Ignition Fortress gz-sensors plugin configs.
+     Each <gazebo reference="..."> block attaches a sensor to the matching
+     URDF link defined in sensors.xacro. Update rates and frame ids match
+     ROS conventions so the bridge can map straight onto Nav2 topics. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Per-sensor enable flags. RGB-D defaults off on Jetson because
+       Fortress + Tegra GL crashes the GUI when rgbd_camera renders
+       depth-to-texture. Enable explicitly via launch arg. -->
+  <xacro:property name="enable_camera" value="$(arg enable_camera)"/>
+
+  <!-- ===== LiDAR: gpu_lidar (16 beams x 1024 samples, 10 Hz, 100 m) ===== -->
+  <gazebo reference="lidar_link">
+    <sensor name="lidar" type="gpu_lidar">
+      <topic>scan</topic>
+      <update_rate>10</update_rate>
+      <gz_frame_id>lidar_link</gz_frame_id>
+      <always_on>1</always_on>
+      <visualize>true</visualize>
+      <lidar>
+        <scan>
+          <horizontal>
+            <samples>1024</samples>
+            <resolution>1</resolution>
+            <min_angle>-3.14159</min_angle>
+            <max_angle> 3.14159</max_angle>
+          </horizontal>
+          <vertical>
+            <samples>64</samples>
+            <resolution>1</resolution>
+            <min_angle>-0.4363</min_angle>   <!-- -25 deg -->
+            <max_angle> 0.2618</max_angle>   <!-- +15 deg -->
+          </vertical>
+        </scan>
+        <range>
+          <min>0.5</min>
+          <max>100.0</max>
+          <resolution>0.01</resolution>
+        </range>
+      </lidar>
+    </sensor>
+  </gazebo>
+
+  <!-- ===== IMU: 200 Hz (raised from 100 for Point-LIO), fully simulated ===== -->
+  <gazebo reference="imu_link">
+    <sensor name="imu" type="imu">
+      <topic>imu/data</topic>
+      <update_rate>200</update_rate>
+      <gz_frame_id>imu_link</gz_frame_id>
+      <always_on>1</always_on>
+    </sensor>
+  </gazebo>
+
+  <!-- ===== RGB-D camera: 640x480 @ 30 Hz, color + depth + point cloud =====
+       Gated by enable_camera (default off on Jetson). -->
+  <xacro:if value="${enable_camera}">
+    <gazebo reference="camera_optical_link">
+      <!-- Plain RGB camera (NO depth). The rgbd_cameras DEPTH render pass made
+           Ignitions sim clock jump backward on Tegra GL; depth is dropped. This
+           also matches the real sensor split: camera = RGB/semantics, the 3D
+           LiDAR provides depth/geometry. 640x480 @ 15 Hz. Publishes only
+           /camera/image + /camera/camera_info (no depth_image, no points). -->
+      <sensor name="camera" type="camera">
+        <topic>camera</topic>
+        <update_rate>15</update_rate>
+        <gz_frame_id>camera_optical_link</gz_frame_id>
+        <always_on>1</always_on>
+        <camera>
+          <horizontal_fov>1.0472</horizontal_fov>
+          <image>
+            <width>640</width>
+            <height>480</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>50.0</far>
+          </clip>
+        </camera>
+      </sensor>
+    </gazebo>
+  </xacro:if>
+
+  <!-- ===== GPS / GNSS: 1 Hz NavSatFix ===== -->
+  <gazebo reference="gps_link">
+    <sensor name="gps" type="navsat">
+      <topic>gps/fix</topic>
+      <update_rate>1</update_rate>
+      <gz_frame_id>gps_link</gz_frame_id>
+      <always_on>1</always_on>
+    </sensor>
+  </gazebo>
+
+</robot>

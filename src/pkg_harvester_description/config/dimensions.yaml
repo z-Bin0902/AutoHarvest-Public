@@ -1,0 +1,137 @@
+# 联合收割机整机参数 — 单位: 米 / 弧度 / 千克 / 千克·米²
+#
+# 这是 cad/parts/*.py、urdf/*.xacro 共同的参数来源。
+# 当前 URDF 的实际数值已与本文件同步：所有 [URDF] 标签项可直接被 xacro:property 引用。
+#
+# 数据来源标签:
+#   [URDF]        = 从 urdf/harvester.urdf 反推 (SW2URDF + finalize_urdf.py 后处理)
+#   [SW-MEASURED] = 从 SolidWorks 装配 measure 工具读取
+#   [SW-EST]      = SW 数据但需推算 (子件 bbox 含悬挂等不可分割部分)
+#   [TODO]        = 未在当前 URDF 中体现, 留待 build123d 流水线扩展时填入
+#
+# 坐标系约定:
+#   URDF base_link: 地面投影中心, ROS 约定 (X 前 / Y 左 / Z 上)。
+
+# ============================================================================
+# 整机概览
+# ============================================================================
+overall:
+  total_mass: 1906.57          # [URDF] 各 link 质量累加
+  # 下列三项是 footprint 的近似上限, 不含外伸的卸粮筒
+  length: 6.5                  # [TODO] 含割台估算
+  width: 2.92                  # [URDF] = cabin 横向 bbox (最宽件)
+  height: 3.5                  # [TODO] 含粮仓顶
+
+# ============================================================================
+# 底盘 (chassis_frame)
+# ============================================================================
+chassis:
+  mass: 100.241860             # [URDF] chassis_frame inertial mass
+  # collision bbox (在 chassis_frame 局部坐标系)
+  bbox_size: [3.4465, 2.1860, 1.4284]   # [URDF] X 长 / Y 宽 / Z 高
+  bbox_center: [0.0100, 0.0630, 1.0113] # [URDF] 相对 chassis_frame 原点
+  # SW-估算 (用于参考, 不进 URDF)
+  ground_clearance: 0.45                # [TODO]
+
+# ============================================================================
+# 轮系 — 前驱 + 后转向
+# ============================================================================
+wheels:
+  drive:                       # 前驱动轮 (2)
+    diameter: 1.094            # [URDF] 2 × cylinder.radius (0.5470)
+    width: 0.485               # [URDF] cylinder.length
+    mass: 301.899561           # [URDF] inertial mass
+    # 局部坐标系: 轴 = Y, 与轮平面正交
+  steer:                       # 后转向轮 (2)
+    diameter: 0.634            # [URDF] 2 × cylinder.radius (0.3170)
+    width: 0.255               # [URDF] cylinder.length
+    mass: 10.011317            # [URDF] inertial mass
+
+  # 关节几何
+  wheelbase: 2.9365            # [URDF] 前轴 X (+1.4332) - 后轴 X (-1.5032)
+  track_front: 2.020           # [URDF] 2 × 前轮 Y 偏置 (1.01)
+  track_rear: 1.5989           # [URDF] 2 × 后轮中心 Y (knuckle 0.6883 + wheel offset 0.1112)
+  track_rear_knuckle: 1.3765   # [URDF] 2 × knuckle 主销 Y 位置 (0.6883)
+
+  # 前轮挂接位姿 (drive_fl_joint / drive_fr_joint 相对 chassis_frame)
+  drive_fl_xyz: [ 1.4332,  1.010, 0.547]   # [URDF]
+  drive_fr_xyz: [ 1.4332, -1.010, 0.547]   # [URDF]
+
+# ============================================================================
+# 后转向节 (steer_knuckle_*)
+# ============================================================================
+steer_knuckle:
+  mass: 0.844724               # [URDF] inertial mass
+  bbox_size: [0.1300, 0.1234, 0.2428]    # [URDF] collision box
+  # 主销几何
+  kingpin_tilt_deg: 2.0        # [URDF] axis 与 -Z 夹角 = asin(0.0349)
+  # 关节挂接位姿
+  rl_xyz: [-1.5032,  0.6883, 0.4934]     # [URDF] steer_rl_joint origin
+  rr_xyz: [-1.5032, -0.6883, 0.4934]     # [URDF] steer_rr_joint origin
+  # 转向极限
+  limit_rl: [-0.52,  0.60]     # [URDF] 内侧 -0.52, 外侧 +0.60 rad
+  limit_rr: [-0.60,  0.52]     # [URDF] 镜像
+  steer_limit_rad: 0.52        # 标称对称值 ≈ 30°
+
+  # 转向节末端 → 后轮的固定偏置 (wheel_rl_joint / wheel_rr_joint origin)
+  wheel_offset_rl: [0.0,  0.1112, -0.1762]  # [URDF]
+  wheel_offset_rr: [0.0, -0.1112, -0.1762]  # [URDF]
+
+# ============================================================================
+# 驾驶室 (cabin_body)
+# ============================================================================
+cabin:
+  mass: 718.072550             # [URDF] inertial mass
+  bbox_size: [1.6098, 2.9210, 1.9789]   # [URDF] X 前后 / Y 横向 / Z 上下
+  bbox_center: [0.2232, 0.0976, 0.4131] # [URDF] 相对 cabin_body 原点
+  mount_xyz: [1.4332, 0.0, 1.8]         # [URDF] cabin_mount_joint origin
+
+# ============================================================================
+# 粮仓 (tank_body)
+# ============================================================================
+grain_tank:
+  mass: 360.315686             # [URDF] inertial mass
+  bbox_size: [3.3738, 2.5934, 2.9835]    # [URDF] SW 导出含周边附件, 偏大
+  bbox_center: [-0.7437, -0.0147, 0.0287]
+  mount_xyz: [0.0, 0.0, 1.8]   # [URDF] tank_mount_joint origin
+  capacity_l: 3000             # [TODO] 设计值, 不在 URDF 中
+
+# ============================================================================
+# 割台 + 输送槽 (header_feeder_house)
+# ============================================================================
+feeder_house:                  # 当前 URDF 把割台和输送槽合并为单一 link
+  mass: 102.432776             # [URDF] inertial mass
+  bbox_size: [3.8451, 2.9893, 1.8424]    # [URDF] 含前端割台壳体
+  bbox_center: [1.1326, 0.2324, -0.4061]
+  # 升降铰点 (header_lift_joint)
+  lift_pivot_xyz: [0.94676, 0.0, 1.326]  # [URDF] 相对 chassis_frame
+  lift_axis: [0, -1, 0]        # [URDF] 绕 Y 负向, 正角度 = 抬升
+  lift_range: [-0.087, 0.524]  # [URDF] -5° .. +30°
+  lift_effort: 5000            # [URDF] N·m
+  lift_velocity: 0.5           # [URDF] rad/s
+
+# ============================================================================
+# 未进入当前 URDF 的子系统 (留给 build123d 流水线 / SRDF / Gazebo 扩展)
+# ============================================================================
+hydraulic_lift_cylinder:       # 升降油缸 (P6 可选视觉化, mimic 跟随 header_lift_joint)
+  chassis_anchor: [0.6, 0.4, 0.9]                                  # [TODO]
+  feeder_anchor:  [1.8, 0.4, 1.4]                                  # [TODO]
+  body_length: 0.8
+  rod_length: 0.6
+  body_diameter: 0.10
+  rod_diameter: 0.06
+
+reel:                          # 拨禾轮 (尚未建模为独立 link)
+  diameter: 1.0                                                    # [TODO]
+  length: 2.85                 # [SW-MEASURED] 拨禾轮装配 2852mm
+  speed_max: 4.0               # rad/s
+
+header_auger:                  # 割台搅龙
+  diameter: 0.45                                                   # [TODO]
+  length: 2.84                 # [SW-MEASURED] 割台搅龙 2840mm
+  speed_max: 10.0              # rad/s
+
+unloading_auger:               # 卸粮筒
+  length: 3.5                                                      # [TODO]
+  diameter: 0.35                                                   # [TODO]
+  swing_range: [0.0, 1.571]    # 0 = 收起, π/2 = 完全摆出

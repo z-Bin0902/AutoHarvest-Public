@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd"
+  schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>autohar_gnss_driver</name>
+  <version>0.1.0</version>
+  <description>
+    Dual-antenna GNSS receiver publishing binary NAV, raw evidence and gpsd
+    RMC data without changing their source timestamps.
+  </description>
+  <maintainer email="z-Bin0902@users.noreply.github.com">zbin</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <depend>rclpy</depend>
+  <depend>diagnostic_msgs</depend>
+  <depend>autohar_data_capture_interfaces</depend>
+  <exec_depend>python3-serial</exec_depend>
+
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

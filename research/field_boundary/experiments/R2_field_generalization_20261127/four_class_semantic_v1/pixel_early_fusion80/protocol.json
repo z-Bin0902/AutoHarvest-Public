@@ -1,0 +1,50 @@
+{
+  "task": "单帧相机与激光雷达像素级前融合的四类语义区域分割",
+  "revision": 1,
+  "control": "training80/rgb",
+  "arms": [
+    "measured",
+    "local_fill"
+  ],
+  "seeds": [
+    2411,
+    7351,
+    9817
+  ],
+  "epochs": 80,
+  "working_size": [
+    416,
+    320
+  ],
+  "valid_image_rows": [
+    1,
+    318
+  ],
+  "channels": [
+    "RGB R",
+    "RGB G",
+    "RGB B",
+    "optical depth, clipped to 50 m / 50",
+    "LiDAR-frame z, clipped to [-5,5] m then scaled to [0,1]",
+    "intensity, log1p scaled as in archived projected baseline",
+    "current measured-return mask",
+    "estimated depth / 50, exclusively on unmeasured pixels, zero for unfilled"
+  ],
+  "projection": "All visible current-scan returns, closest positive optical depth per working pixel. Use the archived z-buffered R2 raster and the original dense RGB independently. No point budget or downsampling within the common field of view beyond projection collisions.",
+  "completion": {
+    "radius_pixels": 3,
+    "minimum_support": 2,
+    "maximum_depth_spread_m": 0.5,
+    "upper_donor_depth_m": 49.9,
+    "rule": "Closed Euclidean disk in working pixels. A single pass reads only actual current-scan depth. Use the nearest eligible real return, ties by (dy,dx). Thresholds apply to all eligible real returns in the disk. Keep measured pixels, original RGB and empty image padding untouched. Geometry and intensity stay blank in unmeasured pixels."
+  },
+  "initialization": "First SegFormer MiT-B0 patch convolution accepts eight channels in BOTH arms. Preserve pretrained RGB weights and bias; initialize all five extra kernels to zero. The measured arm keeps only the last channel zero for all inputs. Use original encoder learning rate for the first convolution; all other training settings and the four-area objective are inherited from the RGB run.",
+  "control_matching": "Confirm unchanged RGB weights/data/augmentation and shared decoder for each seed, logged batch order and augmentations, 1333 training frames, 370 southern validation frames, 160 northern frames, 167 updates per epoch. Each run selects the highest unrounded southern validation mIoU, earliest tie. Lock all 9 weights before northern scoring.",
+  "primary": [
+    "IoU for 未收割作物, 道路, 已收区, 不可通行区",
+    "whole-image mIoU",
+    "paired differences measured minus RGB, local_fill minus RGB, local_fill minus measured, both work areas. Three training seeds per entry."
+  ],
+  "diagnostics": "Optional descriptive breakdowns use only already selected weights. Labels are exclusively for training/evaluation; no labels, history or navigation poses enter the single-frame inputs.",
+  "limitations": "The same northern work area has been reported previously. Results describe transfer to this work area; independent physical field list is not available."
+}

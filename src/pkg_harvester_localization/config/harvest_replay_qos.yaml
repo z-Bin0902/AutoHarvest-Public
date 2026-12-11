@@ -1,0 +1,15 @@
+/imu/data:
+  reliability: reliable
+  durability: volatile
+  history: keep_last
+  depth: 10000
+/gnss/nav:
+  reliability: reliable
+  durability: volatile
+  history: keep_last
+  depth: 1000
+/iv_points:
+  reliability: reliable
+  durability: volatile
+  history: keep_last
+  depth: 32

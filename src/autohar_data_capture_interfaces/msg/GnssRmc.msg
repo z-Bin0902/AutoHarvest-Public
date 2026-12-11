@@ -1,0 +1,14 @@
+std_msgs/Header header
+uint64 sequence
+string source_device
+uint32 baud
+string raw_sentence
+builtin_interfaces/Time receive_realtime
+uint64 receive_monotonic_ns
+bool source_time_valid
+string solution_status
+string mode
+float64 latitude_deg
+float64 longitude_deg
+float32 speed_mps
+float32 track_deg

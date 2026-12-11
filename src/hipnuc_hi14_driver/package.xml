@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>hipnuc_hi14_driver</name>
+  <version>0.1.0</version>
+  <description>
+    HiPNUC HI14R2-URT-100 USB IMU driver. Reconstructs strict sample cadence
+    from the HI83 device counter on Jetson realtime and reports mapping and
+    delivery diagnostics; the installed project hardware has no PPS input.
+  </description>
+  <maintainer email="z-Bin0902@users.noreply.github.com">zbin</maintainer>
+  <license>MIT</license>
+
+  <depend>rclpy</depend>
+  <depend>sensor_msgs</depend>
+  <depend>diagnostic_msgs</depend>
+  <exec_depend>python3-serial</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>rviz_imu_plugin</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <!-- Dependencies of the consolidated nodes and launch files. -->
+  <buildtool_depend>ament_python</buildtool_depend>
+  <depend>geometry_msgs</depend>
+  <depend>tf2_ros_py</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

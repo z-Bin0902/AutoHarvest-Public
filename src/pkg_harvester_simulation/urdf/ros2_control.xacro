@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!--
+  ros2_control hardware description + ign_ros2_control system plugin.
+
+  Gated by the top-level xacro arg `enable_control` (default true, declared in
+  harvester_gz.urdf.xacro). When false (e.g. the satellite launch, which uses
+  the gz JointStatePublisher + static odom TF instead), this whole block is
+  skipped so the robot spawns exactly as before.
+
+  Joint roles (see config/controllers.yaml):
+    drive_fl_joint / drive_fr_joint  velocity-commanded traction (front)
+    steer_rl_joint / steer_rr_joint  position-commanded steering knuckles (rear)
+    wheel_rl_joint / wheel_rr_joint  passive rear wheels: state-only so
+                                     joint_state_broadcaster -> RSP can build
+                                     their TF; physics rolls them freely.
+    header_lift_joint                position-commanded (Stage 6): header lift,
+                                     down=harvest / up=transit. Uses the EXISTING
+                                     joint; no new links/frames were added.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:if value="$(arg enable_control)">
+
+    <!-- Velocity-commanded joint (traction wheels) -->
+    <xacro:macro name="ic_vel_joint" params="name">
+      <joint name="${name}">
+        <command_interface name="velocity">
+          <param name="min">-30.0</param>
+          <param name="max">30.0</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+
+    <!-- Position-commanded joint (steering knuckles) -->
+    <xacro:macro name="ic_pos_joint" params="name min max">
+      <joint name="${name}">
+        <command_interface name="position">
+          <param name="min">${min}</param>
+          <param name="max">${max}</param>
+        </command_interface>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+
+    <!-- Passive joint: report state only, no command (physics governs it) -->
+    <xacro:macro name="ic_state_joint" params="name">
+      <joint name="${name}">
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+
+    <ros2_control name="IgnitionSystem" type="system">
+      <hardware>
+        <plugin>ign_ros2_control/IgnitionSystem</plugin>
+      </hardware>
+
+      <!-- Front drive wheels: velocity-commanded traction -->
+      <xacro:ic_vel_joint name="drive_fl_joint"/>
+      <xacro:ic_vel_joint name="drive_fr_joint"/>
+
+      <!-- Rear steering knuckles: position-commanded (superset limit +/-0.60) -->
+      <xacro:ic_pos_joint name="steer_rl_joint" min="-0.60" max="0.60"/>
+      <xacro:ic_pos_joint name="steer_rr_joint" min="-0.60" max="0.60"/>
+
+      <!-- Rear wheel SPIN joints (wheel_rl/rr) are intentionally NOT listed.
+           ign_ros2_control freezes uncommanded joints at zero velocity; a frozen
+           rear wheel SKIDS instead of rolling, which corrupts the rear-steer
+           kinematics and made the vehicle yaw the WRONG way (commanded left ->
+           turned right). Leaving them out lets Gazebo/DART roll them freely, so
+           the controllers phi = atan(wz*L/vx) with the -Z kingpin axis gives a
+           correct LEFT turn for +angular.z. Cosmetic cost: not in /joint_states,
+           so RViz may not seat/animate the rear wheels (no sensor or nav frame
+           depends on the steer_wheel links). -->
+      <!-- Header lift: position-commanded (Stage 6). Uses the EXISTING -->
+      <!-- header_lift_joint (no new links). ign_ros2_control sets position -->
+      <!-- interfaces kinematically (like the steering knuckles), so the -->
+      <!-- controller drives the header to the commanded lift angle. -->
+      <xacro:ic_pos_joint name="header_lift_joint" min="-0.087" max="0.524"/>
+    </ros2_control>
+
+    <!-- ign_ros2_control system plugin: hosts controller_manager in-process.
+         filename is the Fortress/Humble plugin (ign_ros2_control). -->
+    <gazebo>
+      <plugin filename="ign_ros2_control-system"
+              name="ign_ros2_control::IgnitionROS2ControlPlugin">
+        <parameters>$(find pkg_harvester_simulation)/config/controllers.yaml</parameters>
+        <controller_manager_name>controller_manager</controller_manager_name>
+      </plugin>
+    </gazebo>
+
+  </xacro:if>
+
+</robot>

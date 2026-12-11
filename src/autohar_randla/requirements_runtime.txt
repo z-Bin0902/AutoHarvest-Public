@@ -1,0 +1,4 @@
+# Inherit the verified NVIDIA GPU torch; never replace it with a generic wheel.
+numpy==1.26.4
+scipy==1.15.3
+PyYAML==6.0.2

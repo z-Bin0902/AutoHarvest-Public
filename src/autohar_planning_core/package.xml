@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>autohar_planning_core</name>
+  <version>0.1.0</version>
+  <description>Single planning/control algorithm core (semantic planning grid, map regularization, hard boundary, edge/corner/opening behaviour, speed profile, dual-track pursuit, executed-passage harvest history, whole-field mission) shared by the vehicle runtime and all simulations.</description>
+  <maintainer email="2332550790@qq.com">zbin</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>python3-numpy</exec_depend>
+  <exec_depend>python3-scipy</exec_depend>
+  <exec_depend>py_trees</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>pkg_harvester_description</test_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

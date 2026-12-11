@@ -1,0 +1,24 @@
+# Camera optical center and physical camera axes in LiDAR FLU.
+# Revised field overlay on 2026-11-25, sample 1244_20261008_orig_0394_f017831.
+# The relative rotation is Rz(yaw) Ry(pitch) Rx(roll).
+schema_version: 1
+geometry_source: manual_field_overlay_20261125_1244_r2
+lidar_frame_id: lidar_link
+camera_frame_id: camera_optical_link
+camera_center_in_lidar_m: [-0.046, -0.013, -0.125]
+camera_relative_rpy_deg: [-1.40, -2.85, -0.25]
+lidar_mount_rpy_deg: [0.0, 13.0, 0.0]
+reference_frame_id: lidar_mount_ref
+# Same origin as LiDAR. No installation height or world heading is asserted.
+# Zero roll defines the upright mounting convention; yaw defines local forward.
+# This is a pitch-compensated mounting reference, not a fitted ground plane.
+reference_origin: coincident_with_lidar
+
+# lidar_mount_ref is a virtual orientation reference at the LiDAR origin.
+# It is NOT the physical bracket pivot 0.60 m right of the left GNSS antenna.
+# The measured pivot-to-LiDAR offset is 200 mm along bracket +Z.
+# The camera optical center relative to this pivot follows from the offset above.
+physical_bracket_reference:
+  frame_id: lidar_camera_bracket_pivot
+  axes: parallel_to_lidar
+  lidar_origin_m: [0.0, 0.0, 0.200]

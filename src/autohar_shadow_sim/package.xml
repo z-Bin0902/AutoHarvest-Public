@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>autohar_shadow_sim</name>
+  <version>0.1.0</version>
+  <description>Recorded-data shadow simulation (online segmentation, mapping, planning and virtual commands on the original recording) and the recorded-world command-driven closed loop. Runs the shared autohar_planning_core loop, identical to the vehicle runtime; outputs go to the deployment root data/shadow_sim.</description>
+  <maintainer email="2332550790@qq.com">zbin</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>autohar_planning_core</exec_depend>
+  <exec_depend>autohar_semantic_mapping</exec_depend>
+  <exec_depend>pkg_harvester_localization</exec_depend>
+  <exec_depend>pkg_harvester_description</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

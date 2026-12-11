@@ -1,0 +1,81 @@
+ct020_camera_driver:
+  ros__parameters:
+    device_id: ""            # 空 = 取发现的第一台；多台时填 arv-tool 列出的完整 ID
+    pixel_format: "BayerGB8" # 彩色原始 Bayer（节省带宽，后端 debayer）
+    fps: 10.0                # free-run 帧率（语义分割 5-10 足够）
+    # Jetson eth1 的实测 maxmtu=8000。0=由Aravis探测最大端到端GVSP包；硬触发
+    # 模式还会回读并要求实际值>=minimum_packet_size，未达到时不发布READY。
+    packet_size: 0
+    minimum_packet_size: 7000
+    packet_delay_ns: 0       # 归零：SCPD 单位在海康上疑为 tick，20000 会把每帧摊到 >200ms 超时窗
+    frame_id: "camera_optical_frame"
+    image_topic: "/camera/image_raw"
+    # 无合法触发身份的完整帧只作为原始故障证据保存，不进入标定/投影同步流。
+    unassociated_image_topic: "/camera/unassociated_image_raw"
+    unassociated_camera_info_topic: "/camera/unassociated_camera_info"
+    trigger_mode: "off"      # off=free-run；line0=J25 pin6 DO_40V_3 硬触发
+    line_debounce_us: 50.0   # Line0 去抖，官方建议 ~50us
+    trigger_event_topic: /camera/trigger_event
+    association_topic: /camera/frame_trigger_association
+    trigger_ready_topic: /camera/hardware_trigger_ready
+    rewrite_stamp_from_trigger: true
+    association_timeout_s: 0.5
+    association_max_latency_s: 0.5
+    association_ambiguity_s: 0.005
+    association_event_wait_s: 0.02
+    # 独立清理最后一个未成帧触发，避免等到 5s diagnostics timer。
+    association_timeout_check_period_s: 0.05
+    # 已收到成功 DO3 事件但连续无任何 Aravis buffer 时撤 ready 并重连。
+    trigger_stream_timeout_s: 1.0
+    recoverable_gap_max_consecutive: 2
+    recoverable_gap_max_per_window: 2
+    recoverable_gap_window_s: 60.0
+    recoverable_gap_ratio_denominator: 2000
+    resync_required_matches: 3
+    # AcquisitionStart 后保持 DO3 低，先取得覆盖最低 10Hz 周期的静默窗口；
+    # 若此时仍出帧则隔离，持续出帧超过上限即 fail-closed，不发布 ready。
+    trigger_startup_quiet_s: 0.15
+    trigger_startup_quarantine_limit: 8
+    # 曝光/增益：off|once|continuous。室内测试与标定用固定曝光(off)保证帧率与一致性；
+    # 软件联合控制也保持硬件自动曝光/增益关闭，由本驱动统一调节。
+    exposure_auto: "off"
+    # 硬触发launch要求曝光+max_lateness(默认10ms)<触发周期。
+    exposure_time_us: 4000.0  # Fixed mode, or initial exposure for joint control
+    gain_auto: "off"
+    gain: 6.0                  # Fixed mode, or initial gain for software control
+    software_auto_gain: false # Explicit opt-in; mode and tuning are startup-only
+    software_auto_exposure: false # Joint mode additionally enables this flag
+    auto_exposure_min_us: 4000.0
+    auto_exposure_max_us: 15000.0
+    auto_exposure_step_up_us: 2000.0
+    auto_exposure_step_down_us: 3000.0
+    auto_gain_target: 100.0   # Median of raw Bayer 2x2 block averages (0..255)
+    auto_gain_deadband: 10.0
+    auto_gain_roi: [0.05, 0.10, 0.95, 0.90] # x0,y0,x1,y1; normalized image bounds
+    auto_gain_min: 0.0
+    auto_gain_max: 30.0 # Intersect SDK range; this camera reports max 23.9812
+    auto_gain_step_up: 1.0
+    auto_gain_step_down: 2.0
+    auto_gain_interval_s: 0.5
+    auto_gain_highlight_limit: 235.0 # Raw sample p95; highlights take priority
+    auto_gain_max_saturation: 0.005 # Near-saturated raw fraction (>=250)
+    auto_gain_max_call_ms: 20.0     # Back off on a slow cycle; freeze after 3 consecutive overruns or an SDK error
+    # GigE 丢包恢复参数。false 仅表示驱动不显式写 packet-resend；Aravis 0.8
+    # 默认仍为 ALWAYS，并非强制 NEVER。没有链路/NIC 增量证据时不得靠调参追认坏帧。
+    packet_resend: false
+    # Aravis GvStream 显式请求固定接收缓冲；这是GObject请求值，不冒充内核
+    # SO_RCVBUF回读。正式编排会先检查 net.core.rmem_max 是否至少达到此值。
+    socket_buffer_bytes: 8388608
+    packet_timeout_us: 40000   # resend 后再次请求同一包前的等待时间
+    frame_retention_us: 200000 # 最后一个包到达后等待不完整帧完成的时间
+    # 采集线程只负责关联、2MB 深拷贝和非阻塞入队；Image/CameraInfo 由独立
+    # worker 发布。两层16帧边界在30Hz覆盖约0.53s，超过即撤READY并硬故障，
+    # 不阻塞 Aravis pop，也不静默覆盖。
+    n_buffers: 16
+    publish_queue_depth: 16
+    publish_queue_max_age_s: 0.5
+    publish_drain_timeout_s: 3.0
+    diag_period_s: 1.0
+    reconnect_period_s: 4.0  # 需 > GigEVision 控制通道心跳超时(~3s)，否则重连撞 device busy
+    camera_name: "ct020"     # 标定文件名，落到 ${ROS_HOME}/camera_info/<name>.yaml
+    camera_info_url: "file://${ROS_HOME}/camera_info/${NAME}.yaml"

@@ -1,0 +1,30 @@
+# Sensor mount extrinsics -- SINGLE SOURCE OF TRUTH for sim + real hardware.
+#
+# Consumed by pkg_harvester_description/urdf/sensors.xacro via xacro.load_yaml.
+# Each entry is the fixed-joint origin of the sensor link relative to its
+# parent (cabin_body), in URDF convention:
+#   xyz : metres  "X Y Z"
+#   rpy : radians "R P Y"
+#
+# The LiDAR has the existing simulation mount on cabin_body. The camera joint
+# composes that mount with the relative physical camera pose from rigid_mount.yaml
+# (manual_field_overlay_20261125_1244_r2): T_cabin_camera = T_cabin_lidar * T_lidar_camera_flu.
+#
+# Note: camera_optical_link (REP-103 mechanical->optical rotation) is a fixed
+# convention, NOT a calibration result, so it stays hard-coded in sensors.xacro.
+
+lidar:
+  xyz: "1.00 0 1.60"
+  rpy: "0 0.1745 0"      # ~10 deg pitch down
+
+camera:
+  xyz: "0.932996611312910 -0.013 1.484884640883822"
+  rpy: "-0.025198082537438 0.124756452735974 -0.004392061532103"
+
+imu:
+  xyz: "0 0 1.44"
+  rpy: "0 0 0"
+
+gps:
+  xyz: "0 0 0"
+  rpy: "0 0 0"

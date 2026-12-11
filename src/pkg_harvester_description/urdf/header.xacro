@@ -1,0 +1,47 @@
+<?xml version="1.0"?>
+<!-- Combined header + feeder house, lifted by a single revolute joint.
+     The hydraulic cylinder itself is not part of the kinematic chain. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <link name="header_feeder_house">
+    <inertial>
+      <origin xyz="1.62849127268462 0.363075711314597 -0.729858365247531" rpy="0 0 0"/>
+      <mass value="102.432776126928"/>
+      <inertia ixx="9.69503117292716"  ixy="-0.000988869256978591" ixz="0.721592432003623"
+               iyy="3.0892944820603"   iyz="-0.0100288844122739"   izz="10.7864637569053"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://${pkg}/meshes/visual/header_feeder_house.STL"/>
+      </geometry>
+      <material name="harvester_white"/>
+    </visual>
+    <!-- NO collision geometry on the header (Stage 6 fix).
+         A solid collision box cannot represent a header that lowers to cutting
+         height: once the box reaches the ground it jams on the ground contact
+         constraint, so the lift controller can lower it but cannot raise it back
+         (this is also exactly what originally anchored the whole machine). The
+         harvester's ground support is through the wheels; the header is a visual
+         + kinematic articulation here, so it keeps inertia + visual but carries
+         NO collision and can move freely through its full lift range. -->
+  </link>
+
+  <joint name="header_lift_joint" type="revolute">
+    <origin xyz="0.94676 0 1.326" rpy="0 0 0"/>
+    <parent link="chassis_frame"/>
+    <child link="header_feeder_house"/>
+    <axis xyz="0 -1 0"/>
+    <!-- Range: -5 deg .. +30 deg (positive = lift up) -->
+    <limit lower="0.0" upper="0.524" effort="5000" velocity="0.5"/>
+    <!-- Stage 6: header_lift_joint is now POSITION-commanded
+         (header_lift_position_controller). The old large damping/friction
+         (500/2000) were a passive stand-in for the hydraulic cylinder when the
+         joint was state-only; against gravity + that friction the controller
+         could LOWER the ~100 kg header but could NOT raise it (friction ~2000 +
+         gravity ~1600 N.m exceeded the raise torque). Cut to small values so the
+         controller drives BOTH directions; it now holds the header itself. -->
+    <dynamics damping="10.0" friction="1.0"/>
+  </joint>
+
+</robot>

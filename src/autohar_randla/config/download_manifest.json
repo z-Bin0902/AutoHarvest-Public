@@ -1,0 +1,44 @@
+{
+  "repository": "https://github.com/isl-org/Open3D-ML",
+  "revision": "a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f",
+  "files": {
+    "randlanet_upstream.py": {
+      "url": "https://raw.githubusercontent.com/isl-org/Open3D-ML/a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f/ml3d/torch/models/randlanet.py",
+      "sha256": "8d7d3457ed653a5ead2ffbdca01388bf95e3cd9b102aea19965dae743ff17839"
+    },
+    "randlanet_semantickitti.yml": {
+      "url": "https://raw.githubusercontent.com/isl-org/Open3D-ML/a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f/ml3d/configs/randlanet_semantickitti.yml",
+      "sha256": "16b174de41ddb705a69f16a466955f88fa2959760485d4a3994f7538c131a33f"
+    },
+    "LICENSE.Open3D-ML": {
+      "url": "https://raw.githubusercontent.com/isl-org/Open3D-ML/a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f/LICENSE",
+      "sha256": "14f4eb78224ed8fa32d6d9316c059734fffcb74beb84c1984e5c745771c0b15e"
+    },
+    "semseg_random.py": {
+      "url": "https://raw.githubusercontent.com/isl-org/Open3D-ML/a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f/ml3d/datasets/samplers/semseg_random.py",
+      "sha256": "eb0d2f8b537940faa11fce8ad6d5c972875e45e9340f0e477c90b331a6fc96f8"
+    },
+    "semantickitti.py": {
+      "url": "https://raw.githubusercontent.com/isl-org/Open3D-ML/a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f/ml3d/datasets/semantickitti.py",
+      "sha256": "57ab70254fb15685c7d23eecc7011afbde9c4c0183790d7d98661e2e0bbac1b5"
+    },
+    "augmentation.py": {
+      "url": "https://raw.githubusercontent.com/isl-org/Open3D-ML/a3d0f7a51d4eef0b94b9000a7d74af05e2d54c4f/ml3d/datasets/augment/augmentation.py",
+      "sha256": "edde1c1d942d0ecb4eb2639a7529e330745dea5543d1ad1c945ba439f2e417e7"
+    },
+    "model.pth": {
+      "url": "https://storage.googleapis.com/open3d-releases/model-zoo/randlanet_semantickitti_202201071330utc.pth",
+      "sha256": "8929a19da311a031245f70cfeaee8221ed50f15c4b932ec34434c9daaf75750a"
+    }
+  },
+  "deployment": {
+    "network": "inference subset; upstream layers and forward retained",
+    "preprocessing": "NumPy voxel centroids / SciPy exact KNN; bounded deterministic patches; not upstream unlimited voting",
+    "classes": "output IDs 0..18 correspond to SemanticKITTI learning IDs 1..19"
+  },
+  "deployed_files": {
+    "model.pth": "8929a19da311a031245f70cfeaee8221ed50f15c4b932ec34434c9daaf75750a",
+    "config.json": "4847234d04ba14a9527b83e9d1aae01fc2ba4ec39431201bd3d7667621dcd30d",
+    "upstream_config.yml": "16b174de41ddb705a69f16a466955f88fa2959760485d4a3994f7538c131a33f"
+  }
+}

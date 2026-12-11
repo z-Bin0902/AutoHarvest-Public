@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!--
+  Top-level xacro for the SIMULATION build of the harvester.
+  Combines:
+    * Robot body (chassis / wheels / body / header) from
+      pkg_harvester_description.
+    * Sensor frames + Gazebo plugin configs from this package.
+    * ros2_control hardware + ign_ros2_control plugin (Stage 3).
+
+  Used by gz_sim.launch.py. RViz-only view (view.launch.py in the
+  description package) keeps using the bare harvester.urdf.xacro and
+  therefore does NOT show sensor frames.
+-->
+<robot name="harvester" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- RGB-D camera off by default. The frame (camera_link /
+       camera_optical_link) is still defined in sensors.xacro so RViz shows
+       where it would mount; only the gz sensor plugin is gated. -->
+  <xacro:arg name="enable_camera" default="false"/>
+
+  <!-- ros2_control + ign_ros2_control on by default. Turn OFF for launches
+       that don't spawn controllers (e.g. gz_sim_satellite.launch.py, which
+       relies on the gz JointStatePublisher + a static odom TF instead).
+       When off: no <ros2_control> block, no control plugin, and the gz
+       JointStatePublisher in plugins_gz.xacro is re-enabled. -->
+  <xacro:arg name="enable_control" default="true"/>
+
+  <!-- Description package: robot body (single source of truth) -->
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/common.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/chassis.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/body.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/wheels.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/header.xacro"/>
+
+  <!-- Simulation package: sensor frames + Gazebo plugin configs -->
+  <xacro:include filename="$(find pkg_harvester_description)/urdf/sensors.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_simulation)/urdf/sensors_gz.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_simulation)/urdf/plugins_gz.xacro"/>
+  <xacro:include filename="$(find pkg_harvester_simulation)/urdf/friction_gz.xacro"/>
+
+  <!-- Simulation package: ros2_control hardware + ign_ros2_control plugin -->
+  <xacro:include filename="$(find pkg_harvester_simulation)/urdf/ros2_control.xacro"/>
+
+</robot>

@@ -1,0 +1,63 @@
+<?xml version="1.0"?>
+<!-- Cabin + grain tank: both fixed-mounted on chassis_frame. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Cabin (driver cabin assembly) ===== -->
+  <link name="cabin_body">
+    <inertial>
+      <origin xyz="0.156933224207662 0.00170435179759654 1.17399643212475" rpy="0 0 0"/>
+      <mass value="718.072549548839"/>
+      <inertia ixx="220.314143508488" ixy="-0.00536872742126482" ixz="-0.328557713690344"
+               iyy="131.156420200526" iyz="-0.0086451206087375"   izz="339.625769311809"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://${pkg}/meshes/visual/cabin_body.STL"/>
+      </geometry>
+      <material name="harvester_white"/>
+    </visual>
+    <collision>
+      <origin xyz="0.2232 0.0976 0.4131" rpy="0 0 0"/>
+      <geometry>
+        <box size="1.6098 2.9210 1.9789"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="cabin_mount_joint" type="fixed">
+    <origin xyz="1.43321923847067 0 1.8" rpy="0 0 0"/>
+    <parent link="chassis_frame"/>
+    <child link="cabin_body"/>
+  </joint>
+
+  <!-- ===== Grain tank ===== -->
+  <link name="tank_body">
+    <inertial>
+      <origin xyz="-0.874986313782821 -0.00194484623529212 0.0131549045322983" rpy="0 0 0"/>
+      <mass value="360.315686231271"/>
+      <inertia ixx="21.7143371687282" ixy="0.14860794298451"   ixz="0.322676840243247"
+               iyy="35.2915039223274" iyz="-0.987050293758465"  izz="36.928893611718"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://${pkg}/meshes/visual/tank_body.STL"/>
+      </geometry>
+      <material name="harvester_white"/>
+    </visual>
+    <collision>
+      <origin xyz="-0.7437 -0.0147 0.0287" rpy="0 0 0"/>
+      <geometry>
+        <box size="3.3738 2.5934 2.9835"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="tank_mount_joint" type="fixed">
+    <origin xyz="0 0 1.8" rpy="0 0 0"/>
+    <parent link="chassis_frame"/>
+    <child link="tank_body"/>
+  </joint>
+
+</robot>

@@ -1,0 +1,20 @@
+{
+  "planner": "fields2cover",
+  "source_map": "/home/router/Data/ws_AutoHar_v2.0/data_o/analysis/fused_trajectory_map_20260915",
+  "source_frame": "harvest_enu",
+  "field_boundary": null,
+  "boundary_confirmed": false,
+  "boundary_source": null,
+  "initial_crop_state": "unharvested",
+  "initial_reserved_headland_m2": 0,
+  "config": {
+    "working_width_m": 2.85,
+    "overlap_fraction": 0.1,
+    "turning_radius_m": 6.5,
+    "boundary_clearance_m": 0.1,
+    "swath_angle_deg": 0.0,
+    "sample_spacing_m": 0.05,
+    "max_samples": 80000,
+    "route_time_limit_s": 1
+  }
+}

@@ -1,0 +1,293 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="harvester">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6" />
+    </inertial>
+  </link>
+  <link name="chassis_frame">
+    <inertial>
+      <origin xyz="0.734626340556053 -0.0449600397230422 0.710232208119893" rpy="0 0 0" />
+      <mass value="100.241859519071" />
+      <inertia ixx="12.8129043534905" ixy="-2.49883995267394E-06" ixz="0.959502099102971" iyy="15.3608949660819" iyz="0.000191069033946869" izz="26.1340352765061" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/chassis_frame.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="0.752941176470588 0.752941176470588 0.752941176470588 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0100 0.0630 1.0113" rpy="0 0 0" />
+      <geometry>
+        <box size="3.4465 2.1860 1.4284" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="chassis_frame_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0" />
+    <parent link="base_link" />
+    <child link="chassis_frame" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="drive_wheel_fl">
+    <inertial>
+      <origin xyz="-1.48397872261619E-05 0.0210041739805944 -6.63062784757133E-06" rpy="0 0 0" />
+      <mass value="301.89956122983" />
+      <inertia ixx="34.4040942710306" ixy="0.000175341547527577" ixz="0.00440282963469473" iyy="58.7592411686236" iyz="9.03544864600567E-05" izz="34.3962092325016" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/drive_wheel_fl.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.5470" length="0.4850" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="drive_fl_joint" type="continuous">
+    <origin xyz="1.43324116138999 1.01 0.546995306816217" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="drive_wheel_fl" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="drive_wheel_fr">
+    <inertial>
+      <origin xyz="6.63062749373111E-06 -0.0209958260194051 -1.48397872500299E-05" rpy="0 0 0" />
+      <mass value="301.899561229829" />
+      <inertia ixx="34.3962092325015" ixy="-9.03544864352373E-05" ixz="-0.00440282963469986" iyy="58.7592411686235" iyz="0.000175341547546823" izz="34.4040942710305" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/drive_wheel_fr.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.5470" length="0.4850" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="drive_fr_joint" type="continuous">
+    <origin xyz="1.43324116138999 -1.01 0.546995306815476" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="drive_wheel_fr" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="steer_knuckle_rl">
+    <inertial>
+      <origin xyz="-2.77555756156289E-17 0.0323585594592763 -0.142090678992827" rpy="0 0 0" />
+      <mass value="0.844724042769707" />
+      <inertia ixx="0.00413507043484919" ixy="3.72712523777588E-19" ixz="-2.19229145510096E-19" iyy="0.00330496726545278" iyz="0.000911893303728292" izz="0.0016706231819599" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/steer_knuckle_rl.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 0.0368 -0.1206" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1300 0.1234 0.2428" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="steer_rl_joint" type="revolute">
+    <origin xyz="-1.50324116139 0.688252172911279 0.493383207783789" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="steer_knuckle_rl" />
+    <axis xyz="0 0.0348994967025013 -0.999390827019096" />
+    <limit lower="-0.52" upper="0.6" effort="0" velocity="0" />
+  </joint>
+  <link name="steer_wheel_rl">
+    <inertial>
+      <origin xyz="0.000144906985593746 0.0278805230786154 0.000622144934508018" rpy="0 0 0" />
+      <mass value="10.0113169274706" />
+      <inertia ixx="0.467823960373419" ixy="-3.18883101108124E-05" ixz="-0.00032745625316403" iyy="0.859900848767856" iyz="0.0138072184114652" izz="0.468535735417488" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/steer_wheel_rl.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.3170" length="0.2550" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_rl_joint" type="continuous">
+    <origin xyz="0 0.111217946243455 -0.176225901709674" rpy="0 0 0" />
+    <parent link="steer_knuckle_rl" />
+    <child link="steer_wheel_rl" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="steer_knuckle_rr">
+    <inertial>
+      <origin xyz="2.77555756156289E-17 -0.0323585594592764 -0.142090678992826" rpy="0 0 0" />
+      <mass value="0.844724042769705" />
+      <inertia ixx="0.00413507043484918" ixy="5.12201911137659E-19" ixz="6.36675640433887E-19" iyy="0.00330496726545278" iyz="-0.000911893303728291" izz="0.00167062318195989" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/steer_knuckle_rr.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.0000 -0.0368 -0.1206" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1300 0.1234 0.2428" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="steer_rr_joint" type="revolute">
+    <origin xyz="-1.50324116139 -0.688252172911276 0.493383207783789" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="steer_knuckle_rr" />
+    <axis xyz="0 -0.0348994967025015 -0.999390827019096" />
+    <limit lower="-0.6" upper="0.52" effort="0" velocity="0" />
+  </joint>
+  <link name="steer_wheel_rr">
+    <inertial>
+      <origin xyz="-0.00014490818002541 -0.0278805227397247 0.000622142158218542" rpy="0 0 0" />
+      <mass value="10.0113172590325" />
+      <inertia ixx="0.467823962559761" ixy="-3.18882136874991E-05" ixz="0.000327455034370573" iyy="0.859900851362178" iyz="-0.0138072182438057" izz="0.468535735825355" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/steer_wheel_rr.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="1.5708 0 0" />
+      <geometry>
+        <cylinder radius="0.3170" length="0.2550" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="wheel_rr_joint" type="continuous">
+    <origin xyz="0 -0.111217946243455 -0.176225901709674" rpy="0 0 0" />
+    <parent link="steer_knuckle_rr" />
+    <child link="steer_wheel_rr" />
+    <axis xyz="0 1 0" />
+  </joint>
+  <link name="cabin_body">
+    <inertial>
+      <origin xyz="0.156933224207662 0.00170435179759654 1.17399643212475" rpy="0 0 0" />
+      <mass value="718.072549548839" />
+      <inertia ixx="220.314143508488" ixy="-0.00536872742126482" ixz="-0.328557713690344" iyy="131.156420200526" iyz="-0.0086451206087375" izz="339.625769311809" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/cabin_body.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0.2232 0.0976 0.4131" rpy="0 0 0" />
+      <geometry>
+        <box size="1.6098 2.9210 1.9789" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="cabin_mount_joint" type="fixed">
+    <origin xyz="1.43321923847067 0 1.79999999999999" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="cabin_body" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="tank_body">
+    <inertial>
+      <origin xyz="-0.874986313782821 -0.00194484623529212 0.0131549045322983" rpy="0 0 0" />
+      <mass value="360.315686231271" />
+      <inertia ixx="21.7143371687282" ixy="0.14860794298451" ixz="0.322676840243247" iyy="35.2915039223274" iyz="-0.987050293758465" izz="36.928893611718" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/tank_body.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="-0.7437 -0.0147 0.0287" rpy="0 0 0" />
+      <geometry>
+        <box size="3.3738 2.5934 2.9835" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="tank_mount_joint" type="fixed">
+    <origin xyz="0 0 1.8" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="tank_body" />
+    <axis xyz="0 0 0" />
+  </joint>
+  <link name="header_feeder_house">
+    <inertial>
+      <origin xyz="1.62849127268462 0.363075711314597 -0.729858365247531" rpy="0 0 0" />
+      <mass value="102.432776126928" />
+      <inertia ixx="9.69503117292716" ixy="-0.000988869256978591" ixz="0.721592432003623" iyy="3.0892944820603" iyz="-0.0100288844122739" izz="10.7864637569053" />
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="package://harvester_model/meshes/visual/header_feeder_house.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="1 1 1 1" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="1.1326 0.2324 -0.4061" rpy="0 0 0" />
+      <geometry>
+        <box size="3.8451 2.9893 1.8424" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="header_lift_joint" type="revolute">
+    <origin xyz="0.94676 0 1.326" rpy="0 0 0" />
+    <parent link="chassis_frame" />
+    <child link="header_feeder_house" />
+    <axis xyz="0 -1 0" />
+    <limit lower="-0.087" upper="0.524" effort="5000" velocity="0.5" />
+  </joint>
+</robot>

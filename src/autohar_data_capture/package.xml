@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd"
+  schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>autohar_data_capture</name>
+  <version>0.1.0</version>
+  <description>
+    Single-entry synchronized capture, clean-session replay and live-view
+    facade for the AutoHar Jetson workspace.
+  </description>
+  <maintainer email="z-Bin0902@users.noreply.github.com">zbin</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>rclcpp</depend>
+  <depend>rosbag2_cpp</depend>
+  <depend>rosbag2_transport</depend>
+  <depend>yaml_cpp_vendor</depend>
+  <exec_depend>autohar_capture_guard</exec_depend>
+  <exec_depend>autohar_gnss_driver</exec_depend>
+  <exec_depend>autohar_gnss_nav_visualizer</exec_depend>
+  <exec_depend>autohar_qos_probe</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>hikrobot_ct020_driver</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rmw_fastrtps_cpp</exec_depend>
+
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>std_msgs</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>python3-yaml</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,144 @@
+{
+  "architecture": "Open3D-ML-RandLANet",
+  "num_neighbors": 16,
+  "num_layers": 4,
+  "num_points": 45056,
+  "num_classes": 19,
+  "sub_sampling_ratio": [
+    4,
+    4,
+    4,
+    4
+  ],
+  "in_channels": 3,
+  "dim_features": 8,
+  "dim_output": [
+    16,
+    64,
+    128,
+    256
+  ],
+  "grid_size": 0.06,
+  "recenter_dims": [
+    0,
+    1
+  ],
+  "class_names": [
+    "car",
+    "bicycle",
+    "motorcycle",
+    "truck",
+    "other-vehicle",
+    "person",
+    "bicyclist",
+    "motorcyclist",
+    "road",
+    "parking",
+    "sidewalk",
+    "other-ground",
+    "building",
+    "fence",
+    "vegetation",
+    "trunk",
+    "terrain",
+    "pole",
+    "traffic-sign"
+  ],
+  "palette_rgb": [
+    [
+      245,
+      80,
+      60
+    ],
+    [
+      245,
+      150,
+      100
+    ],
+    [
+      245,
+      230,
+      100
+    ],
+    [
+      180,
+      30,
+      80
+    ],
+    [
+      255,
+      100,
+      180
+    ],
+    [
+      30,
+      30,
+      255
+    ],
+    [
+      200,
+      40,
+      255
+    ],
+    [
+      90,
+      30,
+      150
+    ],
+    [
+      100,
+      100,
+      100
+    ],
+    [
+      150,
+      100,
+      180
+    ],
+    [
+      210,
+      170,
+      170
+    ],
+    [
+      180,
+      130,
+      60
+    ],
+    [
+      70,
+      100,
+      220
+    ],
+    [
+      200,
+      170,
+      90
+    ],
+    [
+      30,
+      190,
+      40
+    ],
+    [
+      130,
+      85,
+      40
+    ],
+    [
+      155,
+      155,
+      50
+    ],
+    [
+      255,
+      220,
+      60
+    ],
+    [
+      255,
+      60,
+      200
+    ]
+  ]
+}

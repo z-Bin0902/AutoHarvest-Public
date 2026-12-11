@@ -1,0 +1,5 @@
+<library path="c8_control">
+  <class name="pkg_harvester_c8_control/TrackCommandController" type="autohar_c8::TrackCommandController" base_class_type="controller_interface::ControllerInterface">
+    <description>Stamped linear track velocity passthrough with command freshness token.</description>
+  </class>
+</library>

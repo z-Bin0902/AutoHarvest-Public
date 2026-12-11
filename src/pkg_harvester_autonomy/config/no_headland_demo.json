@@ -1,0 +1,18 @@
+{
+  "length": 60.0,
+  "width": 36.0,
+  "wheelbase": 2.0,
+  "max_steer_deg": 26.56505117707799,
+  "body_front": 2.2,
+  "body_rear": 0.6,
+  "body_width": 1.8,
+  "header_forward": 2.4,
+  "header_depth": 0.4,
+  "swath_width": 4.5,
+  "overlap": 0.1,
+  "safety_margin": 0.1,
+  "sample_spacing": 0.05,
+  "crop_resolution": 0.1,
+  "forward_speed": 1.0,
+  "reverse_speed": 0.5
+}

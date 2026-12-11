@@ -1,0 +1,365 @@
+# Nav2 parameters for the harvester, tuned for a REAR-WHEEL-STEER
+# Ackermann vehicle. Key non-default choices flagged inline.
+#
+#   * Controller : MPPI (nav2_mppi_controller) -- sampling-based MPC, native
+#                  Ackermann, forward-only (vx_min 0). Reactive: follows the
+#                  path AND avoids obstacles every cycle. Replaced RPP (which
+#                  cut the loop on self-folding Omega paths).
+#   * Planner    : Smac Hybrid-A* (DUBIN = forward-only). UNUSED for coverage
+#                  (FollowPath goes straight to the controller); kept for
+#                  ad-hoc Nav2 goals from RViz. minimum_turning_radius 5.5 m.
+#   * Footprint  : rectangle ~4.8 x 3.0 m (chassis + wheels; header assumed up).
+#   * Scan       : /scan_2d (pointcloud_to_laserscan output, see p2l.launch.py).
+#
+# Map->odom comes from slam_toolbox / gt_localization / lio_bridge;
+# odom->base_footprint from ekf_odom.
+
+bt_navigator:
+  ros__parameters:
+    use_sim_time: true
+    global_frame: map
+    robot_base_frame: base_footprint
+    odom_topic: /odometry/filtered
+    bt_loop_duration: 20    # ms; 10 overruns on a loaded Orin -> "tick rate exceeded" spam
+    default_server_timeout: 20
+    wait_for_service_timeout: 1000
+    # Custom car-like BT (slow replan, no Spin recovery). Absolute path: nav2
+    # cannot expand $(find ...) in yaml. Matches the Jetson workspace layout.
+    default_nav_to_pose_bt_xml: "/home/router/Data/ws_AutoHar_v2.0/install/pkg_harvester_simulation/share/pkg_harvester_simulation/behavior_trees/navigate_to_pose_slow_replan.xml"
+    default_nav_through_poses_bt_xml: "/home/router/Data/ws_AutoHar_v2.0/install/pkg_harvester_simulation/share/pkg_harvester_simulation/behavior_trees/navigate_through_poses_slow_replan.xml"
+    # Humble uses plugin_lib_names (NOT the Iron+ "navigators:" form). Default BT
+    # XMLs (navigate_to_pose_w_replanning_and_recovery.xml etc.) are used.
+    plugin_lib_names:
+      - nav2_compute_path_to_pose_action_bt_node
+      - nav2_compute_path_through_poses_action_bt_node
+      - nav2_smooth_path_action_bt_node
+      - nav2_follow_path_action_bt_node
+      - nav2_spin_action_bt_node
+      - nav2_wait_action_bt_node
+      - nav2_assisted_teleop_action_bt_node
+      - nav2_back_up_action_bt_node
+      - nav2_drive_on_heading_bt_node
+      - nav2_clear_costmap_service_bt_node
+      - nav2_is_stuck_condition_bt_node
+      - nav2_goal_reached_condition_bt_node
+      - nav2_goal_updated_condition_bt_node
+      - nav2_globally_updated_goal_condition_bt_node
+      - nav2_is_path_valid_condition_bt_node
+      - nav2_initial_pose_received_condition_bt_node
+      - nav2_reinitialize_global_localization_service_bt_node
+      - nav2_rate_controller_bt_node
+      - nav2_distance_controller_bt_node
+      - nav2_speed_controller_bt_node
+      - nav2_truncate_path_action_bt_node
+      - nav2_truncate_path_local_action_bt_node
+      - nav2_goal_updater_node_bt_node
+      - nav2_recovery_node_bt_node
+      - nav2_pipeline_sequence_bt_node
+      - nav2_round_robin_node_bt_node
+      - nav2_transform_available_condition_bt_node
+      - nav2_time_expired_condition_bt_node
+      - nav2_path_expiring_timer_condition
+      - nav2_distance_traveled_condition_bt_node
+      - nav2_single_trigger_bt_node
+      - nav2_goal_updated_controller_bt_node
+      - nav2_is_battery_low_condition_bt_node
+      - nav2_navigate_through_poses_action_bt_node
+      - nav2_navigate_to_pose_action_bt_node
+      - nav2_remove_passed_goals_action_bt_node
+      - nav2_planner_selector_bt_node
+      - nav2_controller_selector_bt_node
+      - nav2_goal_checker_selector_bt_node
+      - nav2_controller_cancel_bt_node
+      - nav2_path_longer_on_approach_bt_node
+      - nav2_wait_cancel_bt_node
+      - nav2_spin_cancel_bt_node
+      - nav2_back_up_cancel_bt_node
+      - nav2_assisted_teleop_cancel_bt_node
+      - nav2_drive_on_heading_cancel_bt_node
+      - nav2_is_battery_charging_condition_bt_node
+
+controller_server:
+  ros__parameters:
+    use_sim_time: true
+    controller_frequency: 20.0
+    min_x_velocity_threshold: 0.001
+    min_y_velocity_threshold: 0.5
+    min_theta_velocity_threshold: 0.001
+    failure_tolerance: 0.3
+    progress_checker_plugin: "progress_checker"
+    goal_checker_plugins: ["goal_checker"]
+    controller_plugins: ["FollowPath"]
+
+    progress_checker:
+      plugin: "nav2_controller::SimpleProgressChecker"
+      required_movement_radius: 0.5
+      movement_time_allowance: 20.0
+    goal_checker:
+      plugin: "nav2_controller::SimpleGoalChecker"
+      xy_goal_tolerance: 1.0                        # a 6.5 m machine parking within 0.5 m hunts
+      # 0.8 (was 0.5): with a 5.5 m turning radius, the last 0.3 rad of heading
+      # can cost several shunting cycles. Row-entry precision in Stage 6 comes
+      # from the approach path heading, not from the final goal tolerance.
+      yaw_goal_tolerance: 0.8
+      stateful: true
+
+    # MPPI (sampling-based MPC) -- native Ackermann support, reactive: it samples
+    # trajectories that respect the vehicle kinematics + min turning radius, follows
+    # the path AND avoids obstacles (CostCritic), without RPP's "cut the loop" issue.
+    # Forward-only here (vx_min 0) to dodge the known MPPI Ackermann reverse bug; the
+    # BT TruncatePathLocal still hands it a short forward window of the path.
+    FollowPath:
+      plugin: "nav2_mppi_controller::MPPIController"
+      time_steps: 56                 # horizon 2.8 s; lighter so the Jetson keeps 20 Hz
+      model_dt: 0.05
+      batch_size: 1000               # trajectories/cycle (reduced so MPPI keeps 20 Hz on Jetson)
+      vx_std: 0.2
+      wz_std: 0.6
+      vx_max: 1.5                    # forward speed
+      vx_min: 0.0                    # FORWARD ONLY (no reverse)
+      wz_max: 0.5                    # yaw-rate cap (min_turning_r enforces the real limit)
+      iteration_count: 1
+      prune_distance: 2.0
+      transform_tolerance: 0.5
+      temperature: 0.3
+      gamma: 0.015
+      motion_model: "Ackermann"
+      visualize: false
+      retry_attempt_limit: 1
+      regenerate_noises: false
+      AckermannConstraints:
+        min_turning_r: 5.5
+      critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic",
+                "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic"]
+      ConstraintCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 2.0
+      GoalCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 5.0
+        threshold_to_consider: 1.4
+      GoalAngleCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 3.0
+        threshold_to_consider: 0.5
+      PreferForwardCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 5.0
+        threshold_to_consider: 0.5
+      CostCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 3.81
+        critical_cost: 300.0
+        consider_footprint: true
+        collision_cost: 1000000.0
+        near_goal_distance: 1.0
+      PathAlignCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 14.0
+        max_path_occupancy_ratio: 0.05
+        trajectory_point_step: 4
+        threshold_to_consider: 0.5
+        offset_from_furthest: 20
+        use_path_orientations: false
+      PathFollowCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 5.0
+        offset_from_furthest: 5
+        threshold_to_consider: 1.4
+      PathAngleCritic:
+        enabled: true
+        cost_power: 1
+        cost_weight: 2.0
+        offset_from_furthest: 4
+        threshold_to_consider: 0.5
+        max_angle_to_furthest: 1.0
+        mode: 0
+
+local_costmap:
+  local_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 5.0
+      publish_frequency: 2.0
+      global_frame: odom
+      robot_base_frame: base_footprint
+      rolling_window: true
+      width: 30
+      height: 30
+      resolution: 0.1
+      footprint: "[ [2.7, 1.5], [2.7, -1.5], [-2.3, -1.5], [-2.3, 1.5] ]"
+      footprint_padding: 0.1
+      # static_layer REMOVED here too: a rolling local costmap + static (SLAM
+      # map) layer conflict (static resizes the master to the full 0.05 m map and
+      # breaks the rolling window). Live obstacle_layer + inflation only; MPPI
+      # avoids what the LiDAR currently sees.
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan_2d
+          max_obstacle_height: 3.0
+          clearing: true
+          marking: true
+          data_type: "LaserScan"
+          raytrace_max_range: 30.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 25.0
+          obstacle_min_range: 0.0
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 2.5
+        inflation_radius: 2.0
+      always_send_full_costmap: true
+
+global_costmap:
+  global_costmap:
+    ros__parameters:
+      use_sim_time: true
+      update_frequency: 0.5
+      publish_frequency: 1.0
+      global_frame: map
+      robot_base_frame: base_footprint
+      # Large ROLLING window (not sized to the SLAM map): a 40 m swath goal must be
+      # inside the costmap or Smac aborts compute_path_through_poses. track_unknown
+      # + Smac allow_unknown lets it plan through not-yet-mapped (unknown) cells.
+      rolling_window: true
+      width: 100
+      height: 100
+      track_unknown_space: true
+      footprint: "[ [2.7, 1.5], [2.7, -1.5], [-2.3, -1.5], [-2.3, 1.5] ]"
+      footprint_padding: 0.1
+      resolution: 0.1
+      # NO static_layer here: a rolling global costmap conflicts with the static
+      # (SLAM map) layer's resize/resolution. Live obstacle_layer + allow_unknown
+      # are enough to plan the coverage route; obstacles are caught by 1Hz replan.
+      plugins: ["obstacle_layer", "inflation_layer"]
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
+        enabled: true
+        observation_sources: scan
+        scan:
+          topic: /scan_2d
+          max_obstacle_height: 3.0
+          clearing: true
+          marking: true
+          data_type: "LaserScan"
+          raytrace_max_range: 30.0
+          raytrace_min_range: 0.0
+          obstacle_max_range: 25.0
+          obstacle_min_range: 0.0
+      inflation_layer:
+        plugin: "nav2_costmap_2d::InflationLayer"
+        cost_scaling_factor: 2.5
+        inflation_radius: 2.0
+      always_send_full_costmap: true
+
+planner_server:
+  ros__parameters:
+    use_sim_time: true
+    expected_planner_frequency: 1.0
+    planner_plugins: ["GridBased"]
+    GridBased:
+      plugin: "nav2_smac_planner/SmacPlannerHybrid"
+      tolerance: 0.5
+      downsample_costmap: false
+      downsampling_factor: 1
+      allow_unknown: true
+      max_iterations: 1000000
+      max_on_approach_iterations: 1000
+      max_planning_time: 5.0
+      # DUBIN = forward-only. Stage 6 coverage feeds the exact smooth Omega path
+      # straight to the controller via FollowPath (coverage_mission), so the
+      # global planner is not relied on for headland turns and reversing stays off.
+      motion_model_for_search: "DUBIN"
+      angle_quantization_bins: 72
+      analytic_expansion_ratio: 3.5
+      analytic_expansion_max_length: 3.0
+      minimum_turning_radius: 5.5               # matches the controller + vehicle
+      reverse_penalty: 4.0               # discourage gratuitous direction flips (was 2.0)
+      change_penalty: 0.0
+      non_straight_penalty: 1.2
+      cost_penalty: 2.0
+      retrospective_penalty: 0.015
+      lookup_table_size: 20.0
+      cache_obstacle_heuristic: false
+      smooth_path: true
+      smoother:
+        max_iterations: 1000
+        w_smooth: 0.3
+        w_data: 0.2
+        tolerance: 1.0e-10
+
+smoother_server:
+  ros__parameters:
+    use_sim_time: true
+    smoother_plugins: ["simple_smoother"]
+    simple_smoother:
+      plugin: "nav2_smoother::SimpleSmoother"
+      tolerance: 1.0e-10
+      max_its: 1000
+      do_refinement: true
+
+behavior_server:
+  ros__parameters:
+    use_sim_time: true
+    costmap_topic: local_costmap/costmap_raw
+    footprint_topic: local_costmap/published_footprint
+    cycle_frequency: 10.0
+    # NOTE: spin/assisted_teleop are NOT feasible for a car-like robot; kept for
+    # BT compatibility but a rear-steer harvester will only use backup/wait/
+    # drive_on_heading meaningfully. Stage 6 will swap in headland-turn behavior.
+    behavior_plugins: ["spin", "backup", "drive_on_heading", "wait"]
+    spin:
+      plugin: "nav2_behaviors/Spin"
+    backup:
+      plugin: "nav2_behaviors/BackUp"
+    drive_on_heading:
+      plugin: "nav2_behaviors/DriveOnHeading"
+    wait:
+      plugin: "nav2_behaviors/Wait"
+    global_frame: odom
+    robot_base_frame: base_footprint
+    transform_tolerance: 0.2
+    simulate_ahead_time: 2.0
+    max_rotational_vel: 0.4
+    min_rotational_vel: 0.2
+    rotational_acc_lim: 0.5
+
+waypoint_follower:
+  ros__parameters:
+    use_sim_time: true
+    loop_rate: 20
+    stop_on_failure: false
+    waypoint_task_executor_plugin: "wait_at_waypoint"
+    wait_at_waypoint:
+      plugin: "nav2_waypoint_follower::WaitAtWaypoint"
+      enabled: true
+      waypoint_pause_duration: 200
+
+velocity_smoother:
+  ros__parameters:
+    use_sim_time: true
+    smoothing_frequency: 20.0
+    scale_velocities: false
+    feedback: "OPEN_LOOP"
+    max_velocity: [2.0, 0.0, 0.5]
+    min_velocity: [-1.0, 0.0, -0.5]
+    # Gentle ramps for a 1.9 t machine: velocity-interface wheels step to the
+    # commanded speed instantly, so the command ramp is the ONLY thing limiting
+    # wheel slip (and wheel-odometry corruption) during speed changes.
+    max_accel: [0.5, 0.0, 0.3]
+    max_decel: [-0.8, 0.0, -0.3]
+    odom_topic: "/odometry/filtered"
+    odom_duration: 0.1
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 1.0

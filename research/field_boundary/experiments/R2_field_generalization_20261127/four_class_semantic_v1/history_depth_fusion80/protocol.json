@@ -1,0 +1,26 @@
+{
+  "method": "history",
+  "seeds": [
+    2411,
+    7351,
+    9817
+  ],
+  "epochs": 80,
+  "selection": "Maximum unrounded southern four-class mIoU, earliest tie. Lock all model hashes before northern scoring.",
+  "splits": {
+    "train": 1333,
+    "validation": 370,
+    "test": 160
+  },
+  "model": "The existing pixel local_fill first eight channels plus one normalized, separately stored, historical optical depth layer. Newly added weights start at zero. All other weights, optimizer, class weights, sampler, augmentations and training schedule pair by seed.",
+  "spatial": "Use only new 416 x 318 image content pixels uncovered by measured depth and the locked single-frame estimate. Keep independent source and firing age in the cache for audit.",
+  "window_ms": 500,
+  "max_scans": 3,
+  "min_support": 2,
+  "max_spread_m": 0.5,
+  "cutoff": "Only same recording, different LiDAR message and distinct stamp. All valid firing times of the scan strictly precede the target image and do not exceed current scan header. Header, last firing and arrival checked. GNSS/IMU must be available by the target camera receipt and describe the past.",
+  "history_depth": "Apply R2 calibration after firing-time ego-motion compensation. Retain nearest visible measurement in each working pixel per scan, then the newest scan measurement from at least two agreeing distinct scans. Range (0.5,49.9) m; normalize by 50.",
+  "camera": "Use released prior frame reference, original recorded RGB for both images, matching header and receipt. In working-image coordinates, trace candidate current point to past optically and back. With valid textured tracks, photometric error <=20 and forward-back error <=1 pixel, reject when disagreement with pose reprojection exceeds 2.0 pixels. Out of view, unsupported poses, absent camera, or uncertain tracking abstains and keeps prior scan agreement. No triangulation or semantics used.",
+  "main_comparison": "history minus frozen local_fill, paired seeds. RGB and measured are prior context. Diagnostic north ablation optionally disables history in the same weights, not an independently trained camera ablation.",
+  "eval": "Four semantic classes only. North holdout by work area. Also distinguish new-history pixels, labeled pixels and entire frames without history. No north semantic outcomes used for building the history caches."
+}

@@ -1,0 +1,84 @@
+# ros_gz_bridge configuration.
+# Each entry maps one topic between Gazebo Transport and ROS 2.
+# Direction:  GZ_TO_ROS  -- gz publishes, ROS receives
+#             ROS_TO_GZ  -- ROS publishes, gz receives
+#             BIDIRECTIONAL -- both ways
+# Docs: https://github.com/gazebosim/ros_gz/tree/ros2/ros_gz_bridge
+
+# ---------- Clock ----------
+- topic_name: "/clock"
+  ros_type_name: "rosgraph_msgs/msg/Clock"
+  gz_type_name: "gz.msgs.Clock"
+  direction: GZ_TO_ROS
+
+# ---------- Joint states (Gazebo -> ROS) ----------
+# Gazebo's JointStatePublisher plugin emits a `gz.msgs.Model` message that
+# the bridge converts into a standard sensor_msgs/JointState. RSP needs this
+# to compute TF for non-fixed joints (wheels, steering, header lift).
+- topic_name: "/joint_states"
+  ros_type_name: "sensor_msgs/msg/JointState"
+  gz_type_name: "gz.msgs.Model"
+  direction: GZ_TO_ROS
+
+# ---------- Model pose (Gazebo -> ROS /tf) ----------
+# PosePublisher system in plugins_gz.xacro emits world->link poses on
+# /model/<entity>/pose as gz.msgs.Pose_V. We bridge it onto /tf (note the
+# split ros_topic_name/gz_topic_name) so RViz sees the harvester move in
+# the world frame. Without it, base_link is forever at the origin in RViz
+# no matter where the harvester drives in Gazebo, which makes verifying
+# LiDAR/camera against the world impossible.
+- ros_topic_name: "/tf"
+  gz_topic_name: "/model/harvester/pose"
+  ros_type_name: "tf2_msgs/msg/TFMessage"
+  gz_type_name: "gz.msgs.Pose_V"
+  direction: GZ_TO_ROS
+
+# ---------- LiDAR ----------
+# gpu_lidar publishes both PointCloudPacked (for full 3D points) and
+# LaserScan (single-ring slice). We bridge both -- SLAM uses /scan,
+# Nav2 obstacle layer can use either.
+- topic_name: "/scan"
+  ros_type_name: "sensor_msgs/msg/LaserScan"
+  gz_type_name: "gz.msgs.LaserScan"
+  direction: GZ_TO_ROS
+
+- topic_name: "/scan/points"
+  ros_type_name: "sensor_msgs/msg/PointCloud2"
+  gz_type_name: "gz.msgs.PointCloudPacked"
+  direction: GZ_TO_ROS
+
+# ---------- IMU ----------
+- topic_name: "/imu/data"
+  ros_type_name: "sensor_msgs/msg/Imu"
+  gz_type_name: "gz.msgs.IMU"
+  direction: GZ_TO_ROS
+
+# ---------- Camera (DISABLED on Jetson Tegra GL) ----------
+# The sim camera cannot render on this Jetson: enabling it makes Ignition's
+# /clock jump BACKWARD (tf2 'jump back in time' -> TF reset storm), even as a
+# plain RGB camera. So the camera is OFF by default (enable_camera:=false) and
+# its bridge entries are commented out below. On a machine with a DISCRETE GPU:
+#   set enable_camera:=true AND uncomment the two entries below.
+# (Depth/points intentionally dropped for good -- the 3D LiDAR gives depth.)
+#
+# - topic_name: "/camera/image"
+#   ros_type_name: "sensor_msgs/msg/Image"
+#   gz_type_name: "gz.msgs.Image"
+#   direction: GZ_TO_ROS
+# - topic_name: "/camera/camera_info"
+#   ros_type_name: "sensor_msgs/msg/CameraInfo"
+#   gz_type_name: "gz.msgs.CameraInfo"
+#   direction: GZ_TO_ROS
+
+# ---------- GPS / GNSS ----------
+- topic_name: "/gps/fix"
+  ros_type_name: "sensor_msgs/msg/NavSatFix"
+  gz_type_name: "gz.msgs.NavSat"
+  direction: GZ_TO_ROS
+
+# ---------- Ground truth (diagnostics only; see scripts/nav_diag.py) ----------
+- ros_topic_name: "/ground_truth/odom"
+  gz_topic_name: "/model/harvester/odometry"
+  ros_type_name: "nav_msgs/msg/Odometry"
+  gz_type_name: "gz.msgs.Odometry"
+  direction: GZ_TO_ROS

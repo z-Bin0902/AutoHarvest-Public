@@ -1,0 +1,5 @@
+{
+  "domain_id": 112,
+  "viewer_port": 8812,
+  "reason": "Measured vehicle version isolated from retained previous replay domain 111 / viewer 8811"
+}

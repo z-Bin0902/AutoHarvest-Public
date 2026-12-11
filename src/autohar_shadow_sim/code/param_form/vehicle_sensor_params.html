@@ -1,0 +1,561 @@
+<title>双履带收获机参数</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: measurement sheet — field tables on the left, a sticky drawing + change ledger on the right */
+:root{
+  --bg:#f2f4f1;--panel:#ffffff;--ink:#1e2b25;--muted:#61706a;--line:#d6ddd8;--soft:#e8eee9;
+  --accent:#2f6b4f;--accent-ink:#ffffff;--warn:#a2650f;--bad:#b23b2e;--changed:#fff3d6;--changed-ink:#7a4d00;
+  --body:#9fb3a8;--track:#4f5d56;--header:#d9a441;--sensor:#2563a8;--cam:#8a3fa3;--ground:#b9c4bd;
+  --f-display:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+  --f-body:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#141a17;--panel:#1c2420;--ink:#e3ebe6;--muted:#9aaba3;--line:#2f3b35;--soft:#232d28;
+  --accent:#6fc196;--accent-ink:#0e1a14;--warn:#e0a54a;--bad:#f07a6b;--changed:#3a2f15;--changed-ink:#f3c76b;
+  --body:#53675c;--track:#a7b8af;--header:#d9a441;--sensor:#79acec;--cam:#c98be0;--ground:#3e4a44;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#141a17;--panel:#1c2420;--ink:#e3ebe6;--muted:#9aaba3;--line:#2f3b35;--soft:#232d28;
+  --accent:#6fc196;--accent-ink:#0e1a14;--warn:#e0a54a;--bad:#f07a6b;--changed:#3a2f15;--changed-ink:#f3c76b;
+  --body:#53675c;--track:#a7b8af;--header:#d9a441;--sensor:#79acec;--cam:#c98be0;--ground:#3e4a44;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:14px/1.6 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 48px}
+.wrap{max-width:1360px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+h1{font:700 26px/1.25 var(--f-display);margin:0;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,select,.filebtn{font:500 13px var(--f-body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:7px 12px;cursor:pointer}
+button:hover,.filebtn:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.filebtn:focus-within{outline:2px solid var(--accent);outline-offset:1px}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.filebtn input{display:none}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:18px;align-items:start}
+@media(max-width:1020px){.grid{grid-template-columns:1fr}.side{position:static!important}}
+.main{display:flex;flex-direction:column;gap:14px;min-width:0}
+section.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-width:0}
+section.card h2{font:700 16px var(--f-display);margin:0 0 2px}
+section.card .note{color:var(--muted);font-size:12.5px;margin:0 0 8px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 14px}
+.meta label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.meta .wide{grid-column:1/-1}
+input,select,textarea{font:14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:0}
+textarea{min-height:56px;resize:vertical}
+.rows{display:flex;flex-direction:column}
+.row{display:grid;grid-template-columns:minmax(0,1.5fr) 128px 46px minmax(0,1fr);gap:10px;align-items:center;padding:7px 0;border-top:1px solid var(--soft)}
+.row:first-child{border-top:none}
+.row .lbl{min-width:0}
+.row .lbl b{font-weight:500}
+.row .lbl small{display:block;color:var(--muted);font-size:12px;line-height:1.45}
+.row input{font-family:var(--f-mono);text-align:right;width:100%}
+.row .unit{color:var(--muted);font:12px var(--f-mono)}
+.row .base{color:var(--muted);font:12px var(--f-mono);min-width:0}
+.row.changed{background:var(--changed);margin:0 -16px;padding-left:16px;padding-right:16px}
+.row.changed .base{color:var(--changed-ink)}
+.row.bad input{border-color:var(--bad)}
+@media(max-width:620px){.row{grid-template-columns:minmax(0,1fr) 110px 40px}.row .base{grid-column:1/-1}}
+.side{position:sticky;top:12px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.seg button{border:none;border-radius:0;background:transparent}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+svg{width:100%;height:auto;display:block}
+svg text{font:11px var(--f-mono);fill:var(--muted)}
+.facts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:3px 12px;font-size:12.5px;margin-top:8px}
+.facts dt{color:var(--muted);min-width:0}.facts dd{margin:0;font-family:var(--f-mono);text-align:right;min-width:0;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:600 12px var(--f-body);padding:3px 9px;border-radius:99px;background:var(--soft);color:var(--muted)}
+.chip.ok{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent)}
+.chip.warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.chip.bad{background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+ul.msgs{margin:6px 0 0;padding-left:18px;font-size:12.5px}
+ul.msgs li.bad{color:var(--bad)}ul.msgs li.warn{color:var(--warn)}
+.ledger{max-height:220px;overflow:auto;font-size:12.5px}
+.ledger table{width:100%;border-collapse:collapse}
+.ledger td{padding:3px 4px;border-top:1px solid var(--soft);font-family:var(--f-mono)}
+.ledger td:first-child{font-family:var(--f-body)}
+#status{font-size:12.5px;color:var(--muted)}
+#status.good{color:var(--accent)}#status.err{color:var(--bad)}
+.subs{font-size:12.5px;display:flex;flex-direction:column;gap:4px}
+.subs button{padding:2px 8px;font-size:12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tabs a{font-size:12.5px;color:var(--accent);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:2px 10px}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <div>
+    <h1>双履带收获机 · 车辆与传感器参数</h1>
+    <p class="sub">坐标原点 C 为左右履带接地中心的中点，x 前、y 左、z 上。表中已填入当前应用的配置（2026-10-30 实测版）；只改你实测过的项，改动会高亮并列在右侧。填好后点“提交给 Claude”。</p>
+  </div>
+  <div class="toolbar">
+    <label for="unit">长度单位</label>
+    <select id="unit"><option value="m">米 m</option><option value="cm">厘米 cm</option></select>
+    <label class="filebtn" for="importFile">导入 JSON<input id="importFile" type="file" accept=".json,application/json"></label>
+    <button id="exportBtn" type="button">导出 JSON</button>
+    <button id="resetBtn" type="button">恢复当前配置</button>
+    <button id="submitBtn" class="primary" type="button">提交给 Claude</button>
+  </div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<div class="grid">
+  <div class="main" id="main">
+    <section class="card" id="sec-meta">
+      <h2>测量信息</h2>
+      <p class="note">用于判断这些参数能否用于已有的 37 分钟录包。</p>
+      <div class="meta">
+        <label for="m-vehicle">车辆名称<input id="m-vehicle" type="text" maxlength="200"></label>
+        <label for="m-date">测量日期<input id="m-date" type="date"></label>
+        <label for="m-method">参数来源<select id="m-method"><option value="measured">实车测量</option><option value="cad">已核实 CAD</option><option value="mixed">混合来源（备注说明）</option><option value="estimate">暂时估计</option></select></label>
+        <label for="m-scope">适用范围<select id="m-scope"><option value="same_as_37min">当前实车及 10 月 8 日 37 分钟录包</option><option value="current_only">仅当前实车／之后的新采集</option><option value="listed_sessions">仅备注中列出的录包</option></select></label>
+        <label for="m-header_state">割台测量状态<select id="m-header_state"><option value="working">下降后的作业位置</option><option value="transport">抬升运输位置</option><option value="other">其他（备注说明）</option></select></label>
+        <label for="m-mount_state">传感器支架<select id="m-mount_state"><option value="unchanged">与录包时相同</option><option value="changed">录包后有变动（备注说明）</option><option value="unknown">不能确认</option></select></label>
+        <label for="m-pivot_turn">原地转向<select id="m-pivot_turn"><option value="not_supported">不支持</option><option value="supported">支持</option><option value="unknown">未确认</option></select></label>
+        <label for="m-antenna_install">天线安装<select id="m-antenna_install"><option value="swapped">反装：主天线右、从天线左（10 月 8 日录包）</option><option value="standard">正装：主天线左、从天线右（之后的实车安装）</option></select></label>
+        <label for="m-cam_source">相机内参来源<select id="m-cam_source"><option value="nominal_8mm">名义值（8 mm / 3.45 µm）</option><option value="calibrated">标定结果</option><option value="other">其他（备注说明）</option></select></label>
+        <label class="wide" for="m-notes">备注<textarea id="m-notes" maxlength="5000" placeholder="例如：哪些项是卷尺实测、哪些来自图纸、哪几项待复测"></textarea></label>
+      </div>
+    </section>
+    <div id="sections"></div>
+  </div>
+  <aside class="side">
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+        <h2>示意图</h2>
+        <div class="seg" role="group" aria-label="视图"><button id="vTop" type="button" aria-pressed="true">俯视</button><button id="vSide" type="button" aria-pressed="false">侧视</button></div>
+      </div>
+      <svg id="fig" viewBox="0 0 380 330" role="img" aria-label="车辆与传感器示意图"></svg>
+      <dl class="facts" id="facts"></dl>
+    </section>
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>检查</h2><div class="chips" id="chips"></div></div>
+      <ul class="msgs" id="msgs"></ul>
+    </section>
+    <section class="card">
+      <h2>改动 <span id="nChanged" style="font-family:var(--f-mono)">0</span> 项</h2>
+      <p class="note" id="impact">与当前配置一致。</p>
+      <div class="ledger" id="ledger"></div>
+    </section>
+    <section class="card">
+      <h2>提交记录</h2>
+      <p id="status">正在连接保存服务…</p>
+      <div class="subs" id="subs"></div>
+    </section>
+  </aside>
+</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+// ---- field catalogue: current values are the configuration used by the 2026-10-29 simulation ----
+const L='len';
+const GROUPS=[
+ {id:'body',title:'车身与履带',note:'从 C 量到车身（不含割台）四边；履带为接地矩形。',fields:[
+  ['body_front','车身前端 → C',L,1.44,'不含割台的车身最前缘'],
+  ['body_rear','车身后端 → C',L,2.46,'车尾最后缘'],
+  ['body_left','车身左缘 → C',L,1.55,'含履带最外缘'],
+  ['body_right','车身右缘 → C',L,1.35,'含履带最外缘'],
+  ['body_width','车身总宽',L,2.9,'应等于左缘 + 右缘'],
+  ['track_gauge','履带中心距',L,1.68,'左右履带接地中心线之间'],
+  ['left_track_width','左履带宽',L,0.6,''],
+  ['right_track_width','右履带宽',L,0.6,''],
+  ['left_contact_length','左履带接地长度',L,2.05,''],
+  ['right_contact_length','右履带接地长度',L,2.05,''],
+  ['contact_center_dx','左右接地中心前后错位',L,0,'左中心在右中心之前为正，通常为 0']]},
+ {id:'header',title:'割台与刀刃',note:'作业（降下）状态测量。',fields:[
+  ['header_front_x','割台最前缘 x',L,3.08,'分禾器尖端'],
+  ['header_rear_x','割台最后缘 x',L,1.63,'割台与车身交接处'],
+  ['header_overhang_left','割台左伸出',L,0.25,'超出车身左缘'],
+  ['header_overhang_right','割台右伸出',L,0.25,'超出车身右缘'],
+  ['cutter_x','刀刃 x',L,2.43,'往复割刀所在纵向位置'],
+  ['cutter_y','刀刃中心 y',L,0.11,'偏左为正'],
+  ['cutter_z','刀刃离地高度',L,0.2,'作业留茬高度'],
+  ['cutting_width','有效割幅',L,2.88,'']]},
+ {id:'motion',title:'转向与作业',note:'规划与跟踪使用；速度为仿真上限，不是标定值。',fields:[
+  ['left_radius','最小左转半径',L,3,'C 的轨迹半径'],
+  ['right_radius','最小右转半径',L,3,''],
+  ['planning_overlap','沿边压已收侧重叠',L,0.2,'三刀开割与沿边规划使用'],
+  ['overlap','相邻条带设计重叠',L,0,'原参数表字段，保留'],
+  ['boundary_margin','田界余量',L,0.1,'与横向误差相加 = 不可通行区硬约束安全距离'],
+  ['obstacle_margin','障碍余量',L,0.1,''],
+  ['lateral_error','横向误差目标',L,0.1,'计入不可通行区安全距离（车体/割台外形不得进入）'],
+  ['v_harvest','收割速度上限','mps',0.8,''],
+  ['v_turn_cut','转弯收割速度','mps',0.5,''],
+  ['v_reverse','倒车速度','mps',0.5,''],
+  ['v_transit','转场速度','mps',0.9,'割台抬起'],
+  ['accel','加速度上限','mps2',0.35,''],
+  ['decel','减速度上限','mps2',0.45,'']]},
+ {id:'imu',title:'IMU（HI14R2）',note:'位置在 C 坐标系；安装角以车体为基准，下俯为正。',fields:[
+  ['imu_x','IMU x',L,1.33,''],['imu_y','IMU y',L,-0.62,''],['imu_z','IMU z',L,3.04,'离地高度'],
+  ['imu_pitch_deg','安装下俯角','deg',13,'雷达、相机共用支架'],
+  ['imu_roll_deg','安装横滚角','deg',0,'右侧向下为正'],
+  ['imu_yaw_deg','安装偏航角','deg',0,'向左偏为正'],
+  ['imu_clock_shift_ms','IMU 时钟偏移','ms',-3,'现用 −3 ms']]},
+ {id:'gnss',title:'GNSS 双天线（MS-6111）',note:'按车上实际位置填左、右两根天线，再在“测量信息”里选天线安装方式。接收机输出主天线的位置：正装（主天线在左、从天线在右）时组合导航航向 = 车头航向 + 90°；反装（主天线在右、从天线在左）时 + 270°。10 月 8 日 37 分钟录包是反装：田埂往返核对与航向实测（+268.9°）一致。',fields:[
+  ['antL_x','左侧天线 x',L,1.33,''],['antL_y','左侧天线 y',L,-0.015,'车辆左侧那根'],['antL_z','左侧天线 z',L,2.98,'相位中心离地'],
+  ['antR_x','右侧天线 x',L,1.33,''],['antR_y','右侧天线 y',L,-1.215,'车辆右侧那根'],['antR_z','右侧天线 z',L,2.98,''],
+  ['gnss_heading_relation_deg','航向关系 X：组合导航航向 = 车头航向 + X','deg',270,'正装 90°，反装 270°；切换安装方式时自动改']]},
+ {id:'lidar',title:'LiDAR（Robin W1G）',note:'相对 IMU 测量，沿 IMU 轴向（支架下俯后）：x 前、y 左、z 上。',fields:[
+  ['lidar_dx','雷达相对 IMU · x',L,0,''],['lidar_dy','雷达相对 IMU · y',L,0,''],['lidar_dz','雷达相对 IMU · z',L,-0.01,'雷达在 IMU 下方 10 mm'],
+  ['lidar_roll_deg','相对 IMU 横滚','deg',0,'轴向平行时全为 0'],['lidar_pitch_deg','相对 IMU 俯仰','deg',0,''],['lidar_yaw_deg','相对 IMU 偏航','deg',0,'']]},
+ {id:'camera',title:'相机（MV-CT020 + 8 mm）',note:'当前内参为名义值（8 mm / 3.45 µm）；有标定结果请填入并把来源改为“标定”。',fields:[
+  ['cam_width','图像宽','px',1624,''],['cam_height','图像高','px',1240,''],
+  ['cam_fx','fx','px',2318.8406,''],['cam_fy','fy','px',2318.8406,''],
+  ['cam_cx','cx','px',811.5,''],['cam_cy','cy','px',619.5,''],
+  ['cam_k1','k1','',0,''],['cam_k2','k2','',0,''],['cam_p1','p1','',0,''],['cam_p2','p2','',0,''],['cam_k3','k3','',0,''],
+  ['cam_dx','相机相对雷达 · x',L,0,'沿雷达轴向'],['cam_dy','相机相对雷达 · y',L,0,''],['cam_dz','相机相对雷达 · z',L,-0.125,'相机在雷达下方 125 mm'],
+  ['cam_roll_deg','相机附加横滚','deg',0,'相对名义光轴对准'],['cam_pitch_deg','相机附加俯仰','deg',0,'下俯为正'],['cam_yaw_deg','相机附加偏航','deg',0,'向左为正'],
+  ['cam_exposure_ms','触发到曝光延迟','ms',null,'未知可留空'],
+  ['cam_roi_bottom','有效区域下边界','px',1240,'全幅为图像高']]}
+];
+const UNITS={len:'m',mps:'m/s',mps2:'m/s²',deg:'°',ms:'ms',px:'px','':''};
+const META_DEF={antenna_install:'swapped',vehicle:'主车（左右双履带）',date:'2026-10-28',method:'measured',scope:'same_as_37min',header_state:'working',mount_state:'unchanged',pivot_turn:'not_supported',cam_source:'nominal_8mm',notes:''};
+const VEHICLE_KEYS='imu_x imu_y imu_z antenna_x antenna_y antenna_z body_width body_left body_right body_front body_rear track_gauge left_track_width right_track_width left_contact_length right_contact_length contact_center_dx header_overhang_left header_overhang_right cutter_x cutter_y cutting_width cutter_z header_front_x header_rear_x left_radius right_radius overlap boundary_margin obstacle_margin lateral_error'.split(' ');
+const SENSOR_KEYS=new Set(GROUPS.filter(g=>['imu','gnss','lidar','camera'].includes(g.id)).flatMap(g=>g.fields.map(f=>f[0])));
+const FIELDS={};GROUPS.forEach(g=>g.fields.forEach(f=>FIELDS[f[0]]={k:f[0],label:f[1],type:f[2],base:f[3],hint:f[4],group:g.id}));
+const BASE=Object.fromEntries(Object.values(FIELDS).map(f=>[f.k,f.base]));
+
+let unit='m';
+let vals={...BASE};
+let meta={...META_DEF};
+let db=null,downloads=null,saveTimer=null;
+const $=id=>document.getElementById(id);
+const fmt=(x,d=3)=>x==null||!isFinite(x)?'—':(+x.toFixed(d)).toString();
+const showLen=x=>unit==='cm'?x*100:x;
+
+// ---- render form ----
+function buildForm(){
+  const host=$('sections');host.innerHTML='';
+  $('tabs').innerHTML='<a href="#sec-meta">测量信息</a>'+GROUPS.map(g=>`<a href="#sec-${g.id}">${g.title}</a>`).join('');
+  for(const g of GROUPS){
+    const s=document.createElement('section');s.className='card';s.id='sec-'+g.id;
+    s.innerHTML=`<h2>${g.title}</h2><p class="note">${g.note}</p><div class="rows"></div>`;
+    const rows=s.querySelector('.rows');
+    for(const f of g.fields){
+      const F=FIELDS[f[0]];
+      const r=document.createElement('div');r.className='row';r.dataset.k=F.k;
+      r.innerHTML=`<label class="lbl" for="f-${F.k}"><b>${F.label}</b>${F.hint?`<small>${F.hint}</small>`:''}</label>
+        <input id="f-${F.k}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false">
+        <span class="unit"></span><span class="base"></span>`;
+      rows.appendChild(r);
+      r.querySelector('input').addEventListener('input',e=>{onInput(F.k,e.target.value)});
+    }
+    host.appendChild(s);
+  }
+  for(const k of Object.keys(META_DEF)){
+    const el=$('m-'+k);el.addEventListener('input',()=>{meta[k]=el.value;
+      if(k==='antenna_install'){const x=vals.gnss_heading_relation_deg;if(x==null||x===90||x===270){vals.gnss_heading_relation_deg=el.value==='standard'?90:270;fillInputs()}}
+      refresh(false);queueSave()});
+  }
+}
+function unitLabel(F){return F.type===L?unit:UNITS[F.type]}
+function display(F,v){if(v==null)return'';return F.type===L?fmt(showLen(v),unit==='cm'?1:4):fmt(v,F.type==='px'?4:4)}
+function fillInputs(){
+  for(const F of Object.values(FIELDS)){
+    const r=document.querySelector(`.row[data-k="${F.k}"]`);
+    r.querySelector('input').value=display(F,vals[F.k]);
+    r.querySelector('.unit').textContent=unitLabel(F);
+  }
+  for(const k of Object.keys(META_DEF))$('m-'+k).value=meta[k]??'';
+  refresh(false);
+}
+function onInput(k,text){
+  const F=FIELDS[k];const t=text.trim().replace('，','.').replace('−','-');
+  if(t===''){vals[k]=null}else{const n=Number(t);vals[k]=isFinite(n)?(F.type===L&&unit==='cm'?n/100:n):NaN}
+  refresh(true);queueSave();
+}
+
+// ---- geometry ----
+const D2R=Math.PI/180;
+function rx(a){const c=Math.cos(a),s=Math.sin(a);return[[1,0,0],[0,c,-s],[0,s,c]]}
+function ry(a){const c=Math.cos(a),s=Math.sin(a);return[[c,0,s],[0,1,0],[-s,0,c]]}
+function rz(a){const c=Math.cos(a),s=Math.sin(a);return[[c,-s,0],[s,c,0],[0,0,1]]}
+function mm(A,B){return A.map(r=>B[0].map((_,j)=>r.reduce((s,_,k)=>s+r[k]*B[k][j],0)))}
+function mv(A,v){return A.map(r=>r[0]*v[0]+r[1]*v[1]+r[2]*v[2])}
+const add=(a,b)=>a.map((x,i)=>x+b[i]);
+function V(k){const v=vals[k];return v==null||!isFinite(v)?0:v}
+function derive(){
+  // rotation_C_from_IMU = Rz(yaw)·Ry(pitch)·Rx(roll); pitch 13° reproduces the configured matrix
+  const RCI=mm(rz(V('imu_yaw_deg')*D2R),mm(ry(V('imu_pitch_deg')*D2R),rx(V('imu_roll_deg')*D2R)));
+  const RIL=mm(rz(V('lidar_yaw_deg')*D2R),mm(ry(V('lidar_pitch_deg')*D2R),rx(V('lidar_roll_deg')*D2R)));
+  const RCL=mm(RCI,RIL);
+  const imu=[V('imu_x'),V('imu_y'),V('imu_z')];
+  const lidar=add(imu,mv(RCI,[V('lidar_dx'),V('lidar_dy'),V('lidar_dz')]));
+  const cam=add(lidar,mv(RCL,[V('cam_dx'),V('cam_dy'),V('cam_dz')]));
+  const RLc=mm(rz(V('cam_yaw_deg')*D2R),mm(ry(V('cam_pitch_deg')*D2R),rx(V('cam_roll_deg')*D2R)));
+  const RCc=mm(RCL,RLc);
+  // optical frame (x right, y down, z forward) -> lidar-like frame (x fwd, y left, z up)
+  const ray=(u,v)=>{const x=(u-V('cam_cx'))/V('cam_fx'),y=(v-V('cam_cy'))/V('cam_fy');return mv(RCc,[1,-x,-y])};
+  const ground=(u,v)=>{const d=ray(u,v);if(d[2]>=-1e-6)return null;const t=-cam[2]/d[2];return[cam[0]+t*d[0],cam[1]+t*d[1]]};
+  const W=V('cam_width'),H=V('cam_height');
+  const proj=p=>{ // C point -> pixel, inverse of ray
+    const d=p.map((x,i)=>x-cam[i]);const q=[0,1,2].map(i=>RCc[0][i]*d[0]+RCc[1][i]*d[1]+RCc[2][i]*d[2]);
+    if(q[0]<=0.3)return null;return[V('cam_cx')-V('cam_fx')*q[1]/q[0],V('cam_cy')-V('cam_fy')*q[2]/q[0]]};
+  // the receiver outputs the MAIN antenna's position: left when installed standard, right when swapped
+  const antL=[V('antL_x'),V('antL_y'),V('antL_z')],antR=[V('antR_x'),V('antR_y'),V('antR_z')];
+  const std=meta.antenna_install==='standard';
+  const ant=std?antL:antR,a2=std?antR:antL;
+  return{RCI,imu,lidar,cam,ant,a2,ground,proj,W,H,
+    hfov:2*Math.atan(W/2/Math.max(1e-6,V('cam_fx')))/D2R,vfov:2*Math.atan(H/2/Math.max(1e-6,V('cam_fy')))/D2R,
+    bottom:ground(W/2,H),bottomL:ground(0,H),bottomR:ground(W,H),center:ground(W/2,V('cam_cy')),
+    cutterPx:proj([V('cutter_x'),V('cutter_y'),V('cutter_z')]),
+    imuToAnt:mv([[0,1,2].map(i=>RCI[i][0]),[0,1,2].map(i=>RCI[i][1]),[0,1,2].map(i=>RCI[i][2])],ant.map((x,i)=>x-imu[i]))};
+}
+
+// ---- validation (mirrors vehicle_geometry.from_measurements plus sensor checks) ----
+function validate(d){
+  const E=[],W=[];const v=k=>vals[k];
+  for(const F of Object.values(FIELDS)){
+    const x=v(F.k);
+    if(x==null){if(!['cam_exposure_ms'].includes(F.k))E.push(`${F.label} 未填写`);continue}
+    if(!isFinite(x))E.push(`${F.label} 不是数字`);
+  }
+  const signed=new Set('imu_x imu_y antenna_x antenna_y contact_center_dx cutter_x cutter_y header_front_x header_rear_x'.split(' '));
+  for(const k of VEHICLE_KEYS)if(!signed.has(k)&&v(k)<0)E.push(`${FIELDS[k].label} 不能为负`);
+  for(const k of 'body_width body_left body_right body_front body_rear track_gauge left_track_width right_track_width left_contact_length right_contact_length cutting_width'.split(' '))if(!(v(k)>0))E.push(`${FIELDS[k].label} 必须大于 0`);
+  if(Math.abs(v('body_width')-v('body_left')-v('body_right'))>0.02)E.push(`车身总宽 ${fmt(v('body_width'))} m 与左右缘之和 ${fmt(v('body_left')+v('body_right'))} m 不一致`);
+  if(!(v('header_front_x')>v('header_rear_x')))E.push('割台最前缘必须在最后缘之前');
+  if(v('overlap')>=v('cutting_width')||v('planning_overlap')>=v('cutting_width'))E.push('重叠必须小于割幅');
+  if(meta.pivot_turn==='not_supported'&&!(Math.min(v('left_radius'),v('right_radius'))>0))E.push('不支持原地转向时转弯半径必须大于 0');
+  if(!(v('track_gauge')>(v('left_track_width')+v('right_track_width'))/2))E.push('履带中心距过小，左右履带重叠');
+  const g=v('track_gauge'),dx=v('contact_center_dx');
+  const body=[-v('body_rear'),v('body_front'),-v('body_right'),v('body_left')];
+  const lt=[dx/2-v('left_contact_length')/2,dx/2+v('left_contact_length')/2,g/2-v('left_track_width')/2,g/2+v('left_track_width')/2];
+  const rt=[-dx/2-v('right_contact_length')/2,-dx/2+v('right_contact_length')/2,-g/2-v('right_track_width')/2,-g/2+v('right_track_width')/2];
+  for(const b of[lt,rt])if(b[0]<body[0]-.02||b[1]>body[1]+.02||b[2]<body[2]-.02||b[3]>body[3]+.02){E.push('履带接地矩形超出车身轮廓');break}
+  const hy=[-v('body_right')-v('header_overhang_right'),v('body_left')+v('header_overhang_left')];
+  if(!(v('header_rear_x')<=v('cutter_x')&&v('cutter_x')<=v('header_front_x')))E.push('刀刃 x 不在割台前后缘之间');
+  if(v('cutter_y')-v('cutting_width')/2<hy[0]-.02||v('cutter_y')+v('cutting_width')/2>hy[1]+.02)E.push('割幅超出割台左右外形');
+  if(Math.abs((hy[1]-hy[0])-v('cutting_width'))>0.05)W.push(`割台外形宽 ${fmt(hy[1]-hy[0])} m 与有效割幅 ${fmt(v('cutting_width'))} m 相差较大`);
+  if(Math.min(v('left_radius'),v('right_radius'))<2)W.push('最小转弯半径小于 2 m，请确认是 C 点轨迹半径');
+  for(const k of['v_harvest','v_turn_cut','v_reverse','v_transit','accel','decel'])if(!(v(k)>0))E.push(`${FIELDS[k].label} 必须大于 0`);
+  if(v('v_harvest')>2.5||v('v_transit')>4)W.push('速度上限偏高，请确认单位为 m/s');
+  // sensors
+  if(!(v('imu_z')>0)||!(v('antL_z')>0)||!(v('antR_z')>0))E.push('IMU 与天线高度必须大于 0');
+  if(!(v('imu_pitch_deg')>=0&&v('imu_pitch_deg')<=45))W.push('安装下俯角不在 0–45°，请确认符号（下俯为正）');
+  if(v('imu_roll_deg')||v('imu_yaw_deg'))W.push('现有定位核心只读取安装俯仰角；横滚/偏航非零时需要先改定位代码，提交后我会说明');
+  if(v('lidar_roll_deg')||v('lidar_pitch_deg')||v('lidar_yaw_deg'))W.push('雷达相对 IMU 有转角：会写入 lidar_to_imu_rotation，需重跑整包建图');
+  {const b=Math.hypot(...d.a2.map((x,i)=>x-d.ant[i]));if(b<0.3)E.push(`双天线基线 ${fmt(b)} m 过短`)}
+  if(!(v('antL_y')>v('antR_y')))E.push('左侧天线 y 必须大于右侧天线 y（y 向左为正）');
+  {const want=meta.antenna_install==='standard'?90:270,x=v('gnss_heading_relation_deg');
+   if(x!=null&&Math.abs(((x-want)%360+540)%360-180)>1e-9)W.push(`航向关系 +${fmt(x,1)}° 与所选安装方式应有的 +${want}° 不一致，请核对接收机设置`);}
+  if(meta.scope==='same_as_37min'&&meta.antenna_install!=='swapped')W.push('10 月 8 日 37 分钟录包实测为反装（主天线右、+270°）；按正装处理该录包会让往返地图错开约 2.4 m、航向反向。正装参数请把适用范围改为“仅当前实车／之后的新采集”');
+  if(!(v('cam_width')>0&&v('cam_height')>0)||!Number.isInteger(v('cam_width'))||!Number.isInteger(v('cam_height')))E.push('图像宽高必须为正整数');
+  if(!(v('cam_fx')>0&&v('cam_fy')>0))E.push('fx、fy 必须大于 0');
+  if(!(v('cam_cx')>0&&v('cam_cx')<v('cam_width')&&v('cam_cy')>0&&v('cam_cy')<v('cam_height')))E.push('主点 cx、cy 必须在图像内');
+  if(Math.abs(v('cam_fx')/v('cam_fy')-1)>0.05)W.push('fx 与 fy 相差超过 5%，请确认');
+  if(['cam_k1','cam_k2','cam_k3'].some(k=>Math.abs(v(k))>2))W.push('径向畸变系数绝对值偏大，请确认是 OpenCV 标定的归一化系数');
+  if(!(v('cam_roi_bottom')>0&&v('cam_roi_bottom')<=v('cam_height')))E.push('有效区域下边界必须在 1 到图像高之间');
+  if(d.cam[2]<=0)E.push('相机高度推算为非正，请检查雷达/相机相对位置');
+  if(!d.bottom)W.push('图像下沿射线没有落到地面，请检查俯仰角');
+  if(meta.scope==='same_as_37min'&&meta.mount_state!=='unchanged')W.push('支架已变动或不能确认时，不能把新参数直接用于旧录包');
+  if(meta.method==='estimate')W.push('来源为“暂时估计”，应用后会标注为估计值');
+  if(meta.cam_source==='nominal_8mm'&&changes().some(F=>/^cam_(fx|fy|cx|cy|k1|k2|p1|p2|k3)$/.test(F.k)))W.push('改了相机内参但来源仍是“名义值”，请确认是否为标定结果');
+  return{E,W};
+}
+
+// ---- change ledger ----
+function changes(){
+  const out=[];
+  for(const F of Object.values(FIELDS)){
+    const a=BASE[F.k],b=vals[F.k];
+    const same=(a==null&&b==null)||(a!=null&&b!=null&&isFinite(b)&&Math.abs(a-b)<1e-9);
+    if(!same)out.push(F);
+  }
+  return out;
+}
+
+// ---- drawing ----
+function svgEl(tag,attrs,text){const e=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);if(text!=null)e.textContent=text;return e}
+let view='top';
+function draw(d){
+  const s=$('fig');s.innerHTML='';
+  const css=getComputedStyle(document.documentElement);const c=n=>css.getPropertyValue(n).trim();
+  if(view==='top'){
+    // x forward = up; y left = left. extents from -3.5..14 m forward
+    const X0=-3,X1=15,Y0=-5,Y1=5;const W=380,H=330,pad=24;
+    const k=Math.min((W-2*pad)/(Y1-Y0),(H-2*pad)/(X1-X0));
+    const P=(x,y)=>[W/2-y*k,H-pad-(x-X0)*k];
+    const rect=(b,fill,stroke,op=1)=>{const a=P(b[1],b[3]),z=P(b[0],b[2]);s.appendChild(svgEl('rect',{x:a[0],y:a[1],width:z[0]-a[0],height:z[1]-a[1],fill,stroke,'fill-opacity':op,'stroke-width':1}))};
+    for(let x=0;x<=14;x+=2){const a=P(x,Y0),b=P(x,Y1);s.appendChild(svgEl('line',{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:c('--line'),'stroke-width':1}));s.appendChild(svgEl('text',{x:4,y:a[1]+4},x+' m'))}
+    // camera ground footprint (image bottom edge to 20 m)
+    if(d.bottomL&&d.bottomR){
+      const far=[[0,d.H],[d.W,d.H]].map(([u,v])=>d.ground(u,v));
+      const vfar=(()=>{for(let v=d.H;v>0;v-=4){const g=d.ground(d.W/2,v);if(!g||g[0]>20)return v}return 0})();
+      const fl=d.ground(0,vfar+4),fr=d.ground(d.W,vfar+4);
+      if(fl&&fr){const pts=[far[0],far[1],fr,fl].map(p=>P(p[0],p[1]).join(',')).join(' ');s.appendChild(svgEl('polygon',{points:pts,fill:c('--cam'),'fill-opacity':.12,stroke:c('--cam'),'stroke-dasharray':'4 3'}))}
+    }
+    const b=[-V('body_rear'),V('body_front'),-V('body_right'),V('body_left')];rect(b,c('--body'),c('--track'),.55);
+    const g=V('track_gauge'),dx=V('contact_center_dx');
+    rect([dx/2-V('left_contact_length')/2,dx/2+V('left_contact_length')/2,g/2-V('left_track_width')/2,g/2+V('left_track_width')/2],c('--track'),c('--track'),.9);
+    rect([-dx/2-V('right_contact_length')/2,-dx/2+V('right_contact_length')/2,-g/2-V('right_track_width')/2,-g/2+V('right_track_width')/2],c('--track'),c('--track'),.9);
+    rect([V('header_rear_x'),V('header_front_x'),-V('body_right')-V('header_overhang_right'),V('body_left')+V('header_overhang_left')],c('--header'),c('--header'),.45);
+    const c1=P(V('cutter_x'),V('cutter_y')-V('cutting_width')/2),c2=P(V('cutter_x'),V('cutter_y')+V('cutting_width')/2);
+    s.appendChild(svgEl('line',{x1:c1[0],y1:c1[1],x2:c2[0],y2:c2[1],stroke:c('--ink'),'stroke-width':2.5}));
+    for(const sgn of[-1,1]){const a=P(V('cutter_x'),V('cutter_y')+sgn*V('cutting_width')/2),z=P(14,V('cutter_y')+sgn*V('cutting_width')/2);s.appendChild(svgEl('line',{x1:a[0],y1:a[1],x2:z[0],y2:z[1],stroke:c('--header'),'stroke-dasharray':'5 4','stroke-width':1.2}))}
+    const dot=(p,col,label,dxl=6)=>{const q=P(p[0],p[1]);s.appendChild(svgEl('circle',{cx:q[0],cy:q[1],r:3.6,fill:col}));s.appendChild(svgEl('text',{x:q[0]+dxl,y:q[1]-5,fill:col},label))};
+    dot([0,0],c('--ink'),'C');dot(d.imu,c('--sensor'),'IMU');dot(d.ant,c('--sensor'),'天线',-24);
+    if(d.a2)dot(d.a2,c('--sensor'),'副',-14);dot(d.lidar,c('--sensor'),'雷达',8);dot(d.cam,c('--cam'),'相机',8);
+    s.appendChild(svgEl('text',{x:W-110,y:14},'↑ 前   ← 左'));
+  }else{
+    // side: x forward right, z up
+    const X0=-3,X1=16,Z0=-0.3,Z1=4.2,W=380,H=330,pad=22;
+    const k=Math.min((W-2*pad)/(X1-X0),(H-2*pad)/(Z1-Z0));
+    const P=(x,z)=>[pad+(x-X0)*k,H-pad-(z-Z0)*k];
+    const g0=P(X0,0),g1=P(X1,0);s.appendChild(svgEl('line',{x1:g0[0],y1:g0[1],x2:g1[0],y2:g1[1],stroke:c('--ground'),'stroke-width':2}));
+    for(let x=0;x<=15;x+=3){const a=P(x,0);s.appendChild(svgEl('text',{x:a[0]-6,y:a[1]+14},x+' m'))}
+    const bx0=P(-V('body_rear'),0),bx1=P(V('body_front'),Math.min(V('imu_z'),2.4));
+    s.appendChild(svgEl('rect',{x:bx0[0],y:bx1[1],width:bx1[0]-bx0[0],height:bx0[1]-bx1[1],fill:c('--body'),'fill-opacity':.45,stroke:c('--track')}));
+    const h0=P(V('header_rear_x'),V('cutter_z')),h1=P(V('header_front_x'),V('cutter_z')+0.9);
+    s.appendChild(svgEl('rect',{x:h0[0],y:h1[1],width:h1[0]-h0[0],height:h0[1]-h1[1],fill:c('--header'),'fill-opacity':.4,stroke:c('--header')}));
+    if(d.bottom&&d.center){
+      const cp=P(d.cam[0],d.cam[2]);
+      for(const [g,dash] of [[d.bottom,'none'],[d.center,'4 3']]){const q=P(g[0],0);s.appendChild(svgEl('line',{x1:cp[0],y1:cp[1],x2:q[0],y2:q[1],stroke:c('--cam'),'stroke-dasharray':dash,'stroke-width':1.2}))}
+      const qb=P(d.bottom[0],0);s.appendChild(svgEl('text',{x:qb[0]-10,y:qb[1]-6,fill:c('--cam')},'下沿'));
+    }
+    const dot=(p,col,label)=>{const q=P(p[0],p[2]);s.appendChild(svgEl('circle',{cx:q[0],cy:q[1],r:3.6,fill:col}));s.appendChild(svgEl('text',{x:q[0]+6,y:q[1]-4,fill:col},label))};
+    dot([0,0,0],c('--ink'),'C');dot(d.imu,c('--sensor'),'IMU');dot(d.ant,c('--sensor'),'天线');dot(d.lidar,c('--sensor'),'');dot(d.cam,c('--cam'),'相机');
+    dot([V('cutter_x'),0,V('cutter_z')],c('--ink'),'刀刃');
+    s.appendChild(svgEl('text',{x:W-90,y:14},'→ 前   ↑ 上'));
+  }
+  const facts=[
+    ['相机光心 (C)',d.cam.map(x=>fmt(x,3)).join(', ')+' m'],
+    ['雷达 (C)',d.lidar.map(x=>fmt(x,3)).join(', ')+' m'],
+    ['接收机输出位置',(meta.antenna_install==='standard'?'左侧天线（主）':'右侧天线（主）')+' · '+d.ant.map(x=>fmt(x,3)).join(', ')+' m'],
+    ['IMU→主天线 (IMU 系)',d.imuToAnt.map(x=>fmt(x,3)).join(', ')+' m'],
+    ['航向换算常数（代码）',fmt(((V('gnss_heading_relation_deg')-90)%360+360)%360,1)+'° = X − 90°'],
+    ['视场 水平/垂直',fmt(d.hfov,1)+'° / '+fmt(d.vfov,1)+'°'],
+    ['画面下沿落地 x',d.bottom?fmt(d.bottom[0],2)+' m':'不落地'],
+    ['画面下沿左右宽',d.bottomL&&d.bottomR?fmt(d.bottomL[1]-d.bottomR[1],2)+' m':'—'],
+    ['光轴落地 x',d.center?fmt(d.center[0],2)+' m':'不落地'],
+    ['刀刃中心成像',d.cutterPx?(d.cutterPx[1]>d.H?'在画面下沿以下（被割台遮挡区）':`(${fmt(d.cutterPx[0],0)}, ${fmt(d.cutterPx[1],0)}) px`):'在相机后方']];
+  $('facts').innerHTML=facts.map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+}
+
+// ---- refresh ----
+function refresh(fromTyping){
+  const d=derive();const{E,W}=validate(d);
+  const ch=changes();
+  for(const F of Object.values(FIELDS)){
+    const r=document.querySelector(`.row[data-k="${F.k}"]`);
+    r.classList.toggle('changed',ch.includes(F));
+    r.classList.toggle('bad',vals[F.k]!=null&&!isFinite(vals[F.k]));
+    r.querySelector('.base').textContent=ch.includes(F)?`原 ${F.base==null?'空':display(F,F.base)} ${unitLabel(F)}`:'';
+    if(!fromTyping)r.querySelector('.unit').textContent=unitLabel(F);
+  }
+  $('chips').innerHTML=E.length?`<span class="chip bad">${E.length} 项错误</span>`:'<span class="chip ok">可提交</span>'+(W.length?`<span class="chip warn">${W.length} 条提醒</span>`:'');
+  $('msgs').innerHTML=E.map(m=>`<li class="bad">${m}</li>`).join('')+W.map(m=>`<li class="warn">${m}</li>`).join('')||'<li>几何与传感器参数检查通过。</li>';
+  $('nChanged').textContent=ch.length;
+  const sensorCh=ch.filter(F=>SENSOR_KEYS.has(F.k)),geoCh=ch.filter(F=>!SENSOR_KEYS.has(F.k));
+  $('impact').textContent=!ch.length?'与当前配置一致。':
+    (sensorCh.length?`含 ${sensorCh.length} 项传感器参数：影响定位杆臂/投影，需重跑 37 分钟整包建图（约 1 小时）。`:'')+
+    (geoCh.length?`含 ${geoCh.length} 项车辆/作业参数：只影响规划与可视化，可快速重算。`:'');
+  $('ledger').innerHTML=ch.length?'<table>'+ch.map(F=>`<tr><td>${F.label}</td><td>${F.base==null?'空':display(F,F.base)}</td><td>→ ${vals[F.k]==null?'空':display(F,vals[F.k])} ${unitLabel(F)}</td></tr>`).join('')+'</table>':'';
+  $('submitBtn').disabled=E.length>0;
+  $('submitBtn').title=E.length?'先修正检查中的错误':'';
+  draw(d);
+  return{d,E,W,ch};
+}
+
+// ---- payload ----
+function payload(){
+  const{d,E,W,ch}=refresh(false);
+  const values={};for(const k of VEHICLE_KEYS)values[k]=vals[k];
+  for(const k of['planning_overlap','v_harvest','v_turn_cut','v_reverse','v_transit','accel','decel'])values[k]=vals[k];
+  [values.antenna_x,values.antenna_y,values.antenna_z]=d.ant;   // position (main) antenna, from the installation
+  return{schema:'autohar.vehicle_sensor_parameters.user_input.v3',form_version:'20261031.1',project:'ws_AutoHar_v2.0',vehicle_type:'dual_track',
+    exported_at:new Date().toISOString(),
+    reference_frame:{id:'track_contact_midpoint_ground_flu',symbol:'C',x:'前',y:'左',z:'上',position_unit:'m'},units:{positions_and_lengths:'m',angles:'deg',speeds:'m/s'},
+    measurement:{...meta},values,
+    sensors:{imu:{position_C_m:[vals.imu_x,vals.imu_y,vals.imu_z],mount_pitch_deg:vals.imu_pitch_deg,mount_roll_deg:vals.imu_roll_deg,mount_yaw_deg:vals.imu_yaw_deg,clock_shift_s:vals.imu_clock_shift_ms/1000,rotation_convention:'R_C_IMU = Rz(yaw)·Ry(pitch)·Rx(roll)'},
+      gnss:{left_antenna_C_m:[vals.antL_x,vals.antL_y,vals.antL_z],right_antenna_C_m:[vals.antR_x,vals.antR_y,vals.antR_z],
+        installation:meta.antenna_install,heading_relation_deg:vals.gnss_heading_relation_deg,antenna_C_m:d.ant,antenna2_C_m:d.a2,
+        heading_offset_deg:((vals.gnss_heading_relation_deg-90)%360+360)%360,
+        heading_convention:'receiver heading = vehicle heading + X (compass); standard X=90, swapped X=270; code offset = X - 90 (heading=(raw-offset), yaw=pi-heading)'},
+      lidar:{in_imu_m:[vals.lidar_dx,vals.lidar_dy,vals.lidar_dz],rotation_rpy_deg:[vals.lidar_roll_deg,vals.lidar_pitch_deg,vals.lidar_yaw_deg]},
+      camera:{width:vals.cam_width,height:vals.cam_height,fx:vals.cam_fx,fy:vals.cam_fy,cx:vals.cam_cx,cy:vals.cam_cy,distortion_k1k2p1p2k3:[vals.cam_k1,vals.cam_k2,vals.cam_p1,vals.cam_p2,vals.cam_k3],
+        in_lidar_m:[vals.cam_dx,vals.cam_dy,vals.cam_dz],extra_rotation_rpy_deg:[vals.cam_roll_deg,vals.cam_pitch_deg,vals.cam_yaw_deg],exposure_delay_ms:vals.cam_exposure_ms,roi_bottom:vals.cam_roi_bottom,intrinsics_source:meta.cam_source}},
+    changed_fields:ch.map(F=>F.k),
+    derived:{camera_C_m:d.cam,lidar_C_m:d.lidar,imu_to_antenna_imu_m:d.imuToAnt,hfov_deg:d.hfov,vfov_deg:d.vfov,image_bottom_ground_x_m:d.bottom&&d.bottom[0]},
+    validation:{errors:E,warnings:W,ready:E.length===0}};
+}
+function load(p){
+  if(!p||typeof p!=='object')throw new Error('不是参数文件');
+  const v=p.values||{};const s=p.sensors||{};
+  const next={...BASE};
+  for(const k of Object.keys(FIELDS))if(k in v)next[k]=v[k];
+  if(s.imu){const i=s.imu;[next.imu_x,next.imu_y,next.imu_z]=i.position_C_m||[next.imu_x,next.imu_y,next.imu_z];
+    for(const[a,b]of[['imu_pitch_deg','mount_pitch_deg'],['imu_roll_deg','mount_roll_deg'],['imu_yaw_deg','mount_yaw_deg']])if(i[b]!=null)next[a]=i[b];
+    if(i.clock_shift_s!=null)next.imu_clock_shift_ms=i.clock_shift_s*1000}
+  let install=null;
+  if(s.gnss){const g=s.gnss;
+    if(g.left_antenna_C_m){[next.antL_x,next.antL_y,next.antL_z]=g.left_antenna_C_m;[next.antR_x,next.antR_y,next.antR_z]=g.right_antenna_C_m;install=g.installation||null}
+    else if(g.antenna_C_m&&g.antenna2_C_m){   // earlier exports: position antenna + secondary
+      const mainLeft=g.antenna_C_m[1]>g.antenna2_C_m[1];
+      [next.antL_x,next.antL_y,next.antL_z]=mainLeft?g.antenna_C_m:g.antenna2_C_m;[next.antR_x,next.antR_y,next.antR_z]=mainLeft?g.antenna2_C_m:g.antenna_C_m;
+      install=mainLeft?'standard':'swapped'}
+    if(install)next.gnss_heading_relation_deg=g.heading_relation_deg??(install==='standard'?90:270)}
+  if(s.lidar){[next.lidar_dx,next.lidar_dy,next.lidar_dz]=s.lidar.in_imu_m||[0,0,-0.01];[next.lidar_roll_deg,next.lidar_pitch_deg,next.lidar_yaw_deg]=s.lidar.rotation_rpy_deg||[0,0,0]}
+  if(s.camera){const c=s.camera;Object.assign(next,{cam_width:c.width,cam_height:c.height,cam_fx:c.fx,cam_fy:c.fy,cam_cx:c.cx,cam_cy:c.cy,cam_exposure_ms:c.exposure_delay_ms??null,cam_roi_bottom:c.roi_bottom??c.height});
+    [next.cam_k1,next.cam_k2,next.cam_p1,next.cam_p2,next.cam_k3]=c.distortion_k1k2p1p2k3||[0,0,0,0,0];
+    [next.cam_dx,next.cam_dy,next.cam_dz]=c.in_lidar_m||[0,0,-0.125];[next.cam_roll_deg,next.cam_pitch_deg,next.cam_yaw_deg]=c.extra_rotation_rpy_deg||[0,0,0]}
+  vals=next;meta={...META_DEF,...(p.measurement||{})};if(install)meta.antenna_install=install;fillInputs();
+}
+
+// ---- persistence ----
+function setStatus(t,cls=''){const s=$('status');s.textContent=t;s.className=cls}
+function queueSave(){
+  try{localStorage.setItem('autohar.params.draft',JSON.stringify({vals,meta,t:Date.now()}))}catch(e){}
+  if(!db)return;clearTimeout(saveTimer);
+  saveTimer=setTimeout(async()=>{try{await db.doc('drafts/main').set({vals,meta,saved_at:new Date().toISOString()});setStatus('草稿已自动保存，可换设备继续填写。')}catch(e){setStatus('草稿保存失败：'+(e.message||e.code),'err')}},1500);
+}
+async function initDb(){
+  const cl=window.claude;
+  if(!cl||!cl.use){setStatus('离线打开：可填写并导出 JSON；提交需在 claude.ai 打开本页。');return}
+  try{[db,downloads]=await Promise.all([cl.use('db'),cl.use('downloads')])}catch(e){}
+  if(!db){setStatus('当前视图不能保存到 Claude；可导出 JSON 发送。');return}
+  try{const snap=await db.doc('drafts/main').get();
+    if(snap.exists&&!localDraftNewer(snap.data().saved_at)){const x=snap.data();vals={...BASE,...x.vals};meta={...META_DEF,...x.meta};fillInputs()}}catch(e){}
+  setStatus('已连接。提交后 Claude 可直接读取。','good');
+  db.collection('submissions').orderBy('submitted_at','desc').limit(6).onSnapshot(s=>{
+    $('subs').innerHTML=s.empty?'<span style="color:var(--muted)">还没有提交。</span>':s.docs.map(doc=>{const x=doc.data();
+      return `<div>${(x.submitted_at||'').replace('T',' ').slice(0,16)} · 改动 ${(x.changed_fields||[]).length} 项 · ${x.validation&&x.validation.ready?'检查通过':'有错误'} <button type="button" data-id="${doc.id}">载入</button></div>`}).join('');
+    $('subs').querySelectorAll('button').forEach(b=>b.onclick=()=>{const d=s.docs.find(x=>x.id===b.dataset.id);if(d)load(d.data())});
+  },e=>setStatus('提交记录读取失败：'+e.code,'err'));
+}
+function localDraftNewer(t){try{const x=JSON.parse(localStorage.getItem('autohar.params.draft')||'null');return x&&t&&x.t>Date.parse(t)}catch(e){return false}}
+
+// ---- actions ----
+$('submitBtn').onclick=async()=>{
+  const p=payload();if(!p.validation.ready)return;
+  if(!db){setStatus('当前视图不能提交；请用“导出 JSON”保存后发给 Claude。','err');return}
+  $('submitBtn').disabled=true;
+  try{await db.collection('submissions').add({...p,submitted_at:new Date().toISOString()});setStatus('已提交（'+new Date().toLocaleString()+'）。回到对话告诉 Claude“已提交”即可。','good')}
+  catch(e){setStatus(e.code==='quota_exceeded'?'提交记录已满，请删除旧记录后再试。':'提交失败：'+(e.message||e.code),'err')}
+  finally{$('submitBtn').disabled=false}
+};
+$('exportBtn').onclick=async()=>{
+  const p=payload();const name='autohar_vehicle_sensor_parameters_'+p.exported_at.replace(/[-:]/g,'').slice(0,15)+'.json';
+  const text=JSON.stringify(p,null,2);
+  if(downloads){try{await downloads.save({filename:name,data:text});setStatus('已导出 '+name,'good')}catch(e){if(e.code!=='declined')setStatus('导出失败：'+e.code,'err')}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();setStatus('已导出 '+name,'good');
+};
+$('importFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{load(JSON.parse(r.result));queueSave();setStatus('已导入 '+f.name,'good')}catch(err){setStatus('导入失败：'+err.message,'err')}};r.readAsText(f);e.target.value=''};
+$('resetBtn').onclick=()=>{vals={...BASE};meta={...META_DEF};fillInputs();queueSave();setStatus('已恢复为当前配置值。')};
+$('unit').onchange=e=>{unit=e.target.value;fillInputs()};
+$('vTop').onclick=()=>{view='top';$('vTop').setAttribute('aria-pressed','true');$('vSide').setAttribute('aria-pressed','false');refresh(false)};
+$('vSide').onclick=()=>{view='side';$('vSide').setAttribute('aria-pressed','true');$('vTop').setAttribute('aria-pressed','false');refresh(false)};
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>refresh(false));
+
+buildForm();
+try{const x=JSON.parse(localStorage.getItem('autohar.params.draft')||'null');if(x&&x.vals){vals={...BASE,...x.vals};meta={...META_DEF,...x.meta}}}catch(e){}
+fillInputs();
+initDb();
+window.paramForm={payload,load,derive};
+})();
+</script>

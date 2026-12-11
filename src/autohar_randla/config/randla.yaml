@@ -1,0 +1,9 @@
+randla:
+  ros__parameters:
+    point_topic: /iv_points
+    input_reliability: reliable
+    device: cuda
+    max_rate_hz: 1.0
+    max_patches: 4
+    seed: 0
+    confidence_threshold: 0.0

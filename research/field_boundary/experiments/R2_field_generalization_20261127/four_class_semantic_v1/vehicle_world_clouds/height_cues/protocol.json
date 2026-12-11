@@ -1,0 +1,28 @@
+{
+  "scope": "只使用当前可见的实测回波构造特征。保留上一轮公开的北区横截面作描述，新增诊断读取南区验证结果。",
+  "grid_m": 0.5,
+  "minimum_cell_returns": 5,
+  "near_x_m": [
+    3,
+    20
+  ],
+  "section_x_m": [
+    9.5,
+    10.5
+  ],
+  "minimum_section_per_class": 20,
+  "reference_sensor_height_m": 3.04,
+  "reference_type": "本机实测 IMU 中心高度，整机最高点待实测。",
+  "minimum_component_high_returns": 3,
+  "component_connectivity": 8,
+  "component_iou": 0.5,
+  "seeds": [
+    2411,
+    7351,
+    9817
+  ],
+  "logistic_l2": 0.001,
+  "train_points_per_frame": 512,
+  "diagnostic": "冻结当前RGB四类权重。仅在已有可靠几何、车前3至20米且原相机判断为作物或已收区的实测位置，比较仅相机分数校准与加入局部离地均值、总体方差后的相同校准。两者对同一训练样本拟合，固定0.5划分。其余像素沿用原图像输出。",
+  "camera_height_test": "按每帧人工不可通行区8连通区域，区内至少3个不同实测像素各自超过参照才计有超高证据。对纯当前RGB预测，同类预测连通区与每个真区以最大IoU匹配，同时保留无匹配区域。"
+}

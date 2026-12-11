@@ -1,0 +1,154 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+
+Visualization Manager:
+  Class: ""
+
+  Displays:
+    # 1 m grid for distance reference
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (1 m)
+      Enabled: true
+      Reference Frame: <Fixed Frame>
+      Plane: XY
+      Plane Cell Count: 30
+      Cell Size: 1
+      Color: 160; 160; 164
+      Line Style:
+        Line Width: 0.03
+        Value: Lines
+
+    # TF axes for every frame -- robot silhouette + sensor mounts come
+    # from these. Show Names on so you can see lidar_link/imu_link/etc.
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 0.8
+      Show Arrows: false
+      Show Axes: true
+      Show Names: true
+      Frame Timeout: 15
+      Frames:
+        All Enabled: true
+
+    # RobotModel: shows the URDF mesh so you can see where each sensor
+    # frame attaches relative to the robot body.
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Visual Enabled: true
+      Collision Enabled: false
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
+
+    # 2D LaserScan slice (single ring)
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan /scan
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /scan
+      Color: 255; 80; 0
+      Size (m): 0.1
+      Style: Flat Squares
+      Decay Time: 0
+
+    # Full 3D LiDAR cloud (all 16 beams) -- the real thing SLAM consumes.
+    - Class: rviz_default_plugins/PointCloud2
+      Name: LiDAR cloud /scan/points
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /scan/points
+      Color Transformer: AxisColor
+      Axis: Z
+      Size (m): 0.05
+      Style: Flat Squares
+      Decay Time: 0
+
+    # Depth-camera point cloud (only when enable_camera:=true).
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Depth cloud /camera/points
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /camera/points
+      Color Transformer: RGB8
+      Size (m): 0.02
+      Style: Flat Squares
+      Decay Time: 0
+
+    # RGB preview (only when enable_camera:=true). Empty panel otherwise.
+    - Class: rviz_default_plugins/Image
+      Name: RGB /camera/image
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /camera/image
+
+    # IMU vector overlay. Requires ros-<distro>-rviz-imu-plugin
+    # (apt-installable on Humble/Jazzy). Off by default so RViz doesn't
+    # warn if the plugin is missing; toggle on once installed.
+    - Class: rviz_imu_plugin/Imu
+      Name: IMU /imu/data (needs rviz-imu-plugin)
+      Enabled: false
+      Topic:
+        Depth: 10
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /imu/data
+
+  Enabled: true
+
+  Global Options:
+    Background Color: 50; 50; 60
+    Fixed Frame: base_link
+    Frame Rate: 30
+
+  Name: root
+
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+
+  Value: true
+
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 25
+      Focal Point: {X: 0, Y: 0, Z: 1.5}
+      Name: Current View
+      Near Clip Distance: 0.01
+      Pitch: 0.4
+      Target Frame: base_link
+      Value: Orbit (rviz)
+      Yaw: 2.7
+
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 800
+  Width: 1400

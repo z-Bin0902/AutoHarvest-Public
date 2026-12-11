@@ -1,0 +1,74 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>pkg_harvester_simulation</name>
+  <version>0.1.0</version>
+  <description>
+    Minimal Gazebo Sim (Harmonic / Garden) simulation bringup for the combine
+    harvester. Spawns the robot from pkg_harvester_description into an empty
+    world and bridges /clock so ROS2 nodes can sync to simulation time.
+    Controllers, sensors, and crop-field worlds are out of scope for v0.1.
+  </description>
+  <maintainer email="zbin@example.com">zbin</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <!-- URDF source -->
+  <exec_depend>pkg_harvester_description</exec_depend>
+
+  <!-- ROS-Gazebo integration -->
+  <exec_depend>ros_gz_sim</exec_depend>
+  <exec_depend>ros_gz_bridge</exec_depend>
+
+  <!-- ros2_control (Stage 3: drive + steer) -->
+  <exec_depend>ign_ros2_control</exec_depend>
+  <exec_depend>controller_manager</exec_depend>
+  <exec_depend>joint_state_broadcaster</exec_depend>
+  <exec_depend>ackermann_steering_controller</exec_depend>
+  <exec_depend>position_controllers</exec_depend>
+  <exec_depend>topic_tools</exec_depend>
+  <exec_depend>teleop_twist_keyboard</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+
+  <!-- Localization (Stage 4: dual EKF + navsat GPS fusion) -->
+  <exec_depend>robot_localization</exec_depend>
+
+  <!-- Mapping + Navigation (Stage 5) -->
+  <exec_depend>pointcloud_to_laserscan</exec_depend>
+  <exec_depend>slam_toolbox</exec_depend>
+  <exec_depend>nav2_bringup</exec_depend>
+  <exec_depend>nav2_smac_planner</exec_depend>
+  <exec_depend>nav2_regulated_pure_pursuit_controller</exec_depend>
+  <exec_depend>nav2_mppi_controller</exec_depend>
+
+  <!-- Standard description/launch dependencies -->
+  <exec_depend>robot_state_publisher</exec_depend>
+  <exec_depend>xacro</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>rviz2</exec_depend>
+
+  <!-- Satellite-tile launch (gz_sim_satellite.launch.py) -->
+  <exec_depend>rviz_satellite</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+
+
+  <!-- Graphical viewers for sensor_check.launch.py -->
+  <exec_depend>rqt_robot_monitor</exec_depend>
+  <exec_depend>rqt_image_view</exec_depend>
+
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_lint_common</test_depend>
+
+  <!-- Dependencies of the consolidated nodes and launch files. -->
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>sensor_msgs</exec_depend>
+  <exec_depend>tf2_msgs</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

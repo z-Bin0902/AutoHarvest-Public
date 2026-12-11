@@ -1,0 +1,53 @@
+<?xml version="1.0"?>
+<!-- base_footprint -> base_link -> chassis_frame.
+     base_footprint is the ground-plane projection frame Nav2 uses;
+     base_link is the kinematic root for the robot itself. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== base_footprint: tf root, sits on ground (z=0) ===== -->
+  <!-- Drive-wheel center is at z = 0.547 = wheel radius, so the
+       touch-point is z = 0; base_link already coincides with ground
+       at the wheelbase midpoint, so the offset to base_link is zero. -->
+  <link name="base_footprint"/>
+
+  <joint name="base_footprint_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="base_footprint"/>
+    <child link="base_link"/>
+  </joint>
+
+  <!-- ===== base_link: kinematic root, no visible geometry ===== -->
+  <link name="base_link">
+    <xacro:virtual_inertial/>
+  </link>
+
+  <!-- ===== chassis_frame ===== -->
+  <link name="chassis_frame">
+    <inertial>
+      <origin xyz="0.734626340556053 -0.0449600397230422 0.710232208119893" rpy="0 0 0"/>
+      <mass value="100.241859519071"/>
+      <inertia ixx="12.8129043534905" ixy="-2.49883995267394E-06" ixz="0.959502099102971"
+               iyy="15.3608949660819"  iyz="0.000191069033946869"  izz="26.1340352765061"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://${pkg}/meshes/visual/chassis_frame.STL"/>
+      </geometry>
+      <material name="harvester_gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0100 0.0630 1.0113" rpy="0 0 0"/>
+      <geometry>
+        <box size="3.4465 2.1860 1.4284"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <joint name="chassis_frame_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+    <parent link="base_link"/>
+    <child link="chassis_frame"/>
+  </joint>
+
+</robot>

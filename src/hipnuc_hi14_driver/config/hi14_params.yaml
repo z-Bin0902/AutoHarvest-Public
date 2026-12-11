@@ -1,0 +1,55 @@
+hi14_imu_driver:
+  ros__parameters:
+    # 厂家集成 USB：同时供电和主通信；udev 固定名 /dev/imu_hi14
+    port: "/dev/imu_hi14"
+    baud: 921600
+    frame_id: "imu_link"
+    imu_topic: "/imu/data"
+    # BestEffort语义不变；深度覆盖一次最多约42帧的USB批读突发。
+    imu_qos_depth: 256
+
+    # 无 PPS 基线：用设备 system_time_us 重建每帧节拍，并锚到 Jetson
+    # CLOCK_REALTIME。不是硬件同步，也不声明亚毫秒绝对 UTC。
+    # utc 仅保留为未来另行验证的兼容模式；arrival 仅用于诊断。
+    stamp_source: "system_time"
+    # CRC坏帧由解析器丢弃；250毫秒内的前向缺口保留真实时间并继续发布。
+    # 超过250毫秒时丢弃触发缺口的解码批次，保留批末计数并在下一批重锚；
+    # 不要求同时出现新CRC错误。时间倒退/复位、串口断流仍硬停止。
+    # 这与另行标定的 LiDAR-IMU +3 ms 固定偏移无关。
+    device_time_max_gap_s: 0.25
+    realtime_step_limit_ms: 5.0
+    # 三次夹心采样均超过该宽度时fail-closed，防止把调度抢占误当时钟观测。
+    host_clock_sample_max_span_ms: 1.0
+    # 映射时戳不得比本次串口读完成的CLOCK_REALTIME超前超过50ms。
+    future_stamp_limit_ms: 50.0
+    # 速率估计每约16批更新；连续3次超过±2000ppm即停止发布。
+    rate_rejection_limit: 3
+    expected_period_us: 2000
+    # 只读检查chronyc tracking，不修改Chrony配置；任一偏差>10ms拒绝启动。
+    require_chrony_ready: true
+    chrony_system_time_limit_ms: 10.0
+    chrony_last_offset_limit_ms: 10.0
+    chrony_tracking_timeout_s: 3.0
+    # 固定NMEA-only来源必须为#*、Reach非零，且最近更新不超过60秒。
+    chrony_source_name: "NMEA"
+    chrony_source_max_last_rx_s: 60.0
+    # 当前USB线路采用操作员接受的+3 ms Point-LIO固定偏移；换线后须重标定。
+    relative_time_calibrated: true
+    # 仅 utc 模式使用：UTC 非法时 true=丢弃，false=退化到达时刻。
+    drop_on_invalid_utc: true
+
+    # [stamp diag] 输出周期（秒）
+    diag_period_s: 5.0
+    # 连续无原始字节超过 250 ms 即报断流；收到 CRC 坏帧不属于串口静默。
+    serial_stale_timeout_s: 0.25
+    # 自报告断流到尝试重开串口的附加等待；默认立即重开。只用于停车对照。
+    serial_reopen_delay_s: 0.0
+    # >0 时打印前 N 帧载荷 hexdump，用于与手册核对 0x83 字段偏移
+    debug_dump_frames: 0
+    reconnect_period_s: 2.0
+
+    # 协方差（对角线），依据 HI14R2 规格书量级给的初值，可按标定结果收紧
+    gyr_var: 1.0e-6     # (rad/s)^2
+    acc_var: 1.0e-3     # (m/s^2)^2
+    ori_var: 1.0e-2     # (rad)^2；VRU 姿态仅供参考
+    publish_orientation: true

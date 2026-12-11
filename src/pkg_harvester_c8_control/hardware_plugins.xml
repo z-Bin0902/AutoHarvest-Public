@@ -1,0 +1,5 @@
+<library path="c8_control">
+  <class name="pkg_harvester_c8_control/C8System" type="autohar_c8::C8System" base_class_type="hardware_interface::SystemInterface">
+    <description>Left/right linear belt commands to chaofei_54 C8 CAN2 protocol.</description>
+  </class>
+</library>

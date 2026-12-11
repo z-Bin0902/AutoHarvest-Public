@@ -1,0 +1,23 @@
+semantic_regions:
+  ros__parameters:
+    voxel_m: 0.25
+    # 0 keeps compatible connected surfaces continuous; positive values opt into local patches.
+    region_span_m: 0.0
+    max_points: 250000
+    max_cells: 40000
+    max_centroid_distance_voxels: 1.8
+    roughness_difference: 0.1
+    normal_angle_deg: 35.0
+    normal_min_points: 6
+    min_planarity: 0.55
+    # Zero disables each boundary check for fixed-input comparisons.
+    height_jump_m: 0.30
+    intensity_jump: 25.0
+    boundary_min_points: 3
+    image_confidence: 0.55
+    boundary_margin_px: 3
+    occlusion_block_px: 8
+    occlusion_tolerance_m: 0.2
+    min_support_pixels: 3
+    vote_purity: 0.75
+    context_weight: 0.5

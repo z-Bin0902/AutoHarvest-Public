@@ -1,0 +1,1110 @@
+{
+  "schema": "autohar.semantic_replay.v4",
+  "session": "20261008T051116Z_field_all_unlimited",
+  "bag": "/data/Lidar_Camera_Data/20261008T051116Z_field_all_unlimited/rosbag2",
+  "start_ns": 1791436358916296504,
+  "end_ns": 1791438603557573402,
+  "duration_s": 2244.641276898,
+  "component": "full_session",
+  "split": "train+val",
+  "roi_bottom": 1240,
+  "source_scope": "Full user-selected original recording; train+val demonstration, no test data or scoring",
+  "messages": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping/config/inputs/messages.jsonl",
+  "navigation": {
+    "schema_version": 1,
+    "frame_id": "harvest_enu_images1",
+    "geodetic_origin": [
+      47.6364403366892,
+      133.04331000504203,
+      83.09630584716797
+    ],
+    "mount_pitch_deg": 13.0,
+    "gnss_heading_offset_deg": 180.0,
+    "imu_clock_shift_s": -0.003,
+    "imu_to_left_antenna_m": [
+      0.02249510543438652,
+      0.6,
+      -0.09743700647852362
+    ],
+    "lidar_in_imu_m": [
+      0.0,
+      0.0,
+      -0.01
+    ],
+    "lidar_to_imu_rotation": [
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1
+    ],
+    "input_lidar_frame": "lidar_link",
+    "imu_gap_limit_s": 0.003,
+    "gnss_gap_limit_s": 0.45,
+    "sample_period_s": 1.0,
+    "max_points_per_scan": 4096,
+    "range_m": [
+      0.5,
+      50.0
+    ],
+    "voxel_m": 0.25,
+    "map_cell_m": 0.5,
+    "max_voxels": 2000000,
+    "max_grid_cells": 4000000,
+    "clear_confirmations": 3,
+    "ray_budget": 512,
+    "ray_max_range_m": 50.0,
+    "stale_after_s": 30.0,
+    "baseline_capture_window_s": 2.0,
+    "baseline_before_s": null,
+    "baseline_seed": "",
+    "self_filter": {
+      "enabled": true,
+      "frame": "lidar_origin_vehicle_flu",
+      "boxes": [
+        {
+          "min_m": [
+            -3.469446951953614e-16,
+            -1.9499999999999997,
+            -3.0
+          ],
+          "max_m": [
+            2.200000000000003,
+            3.0499999999999963,
+            -0.5
+          ]
+        }
+      ]
+    },
+    "annotations": "",
+    "origin_mode": "configured",
+    "reorder_buffer_s": 0.2,
+    "pose_wait_s": 1.0,
+    "max_pending_scans": 16,
+    "fusion": {
+      "version": 1,
+      "imu_filter": {
+        "type": "causal second-order Butterworth lowpass",
+        "cutoff_hz": 20.0,
+        "sample_rate_hz": 500.0,
+        "sos": [
+          [
+            0.013359200027856505,
+            0.02671840005571301,
+            0.013359200027856505,
+            1.0,
+            -1.6474599810769768,
+            0.7008967811884027
+          ]
+        ],
+        "initial_condition": "First real sample steady state; preserve across bounded <=20ms loss, reset after long gap; mapping forbids all loss intervals",
+        "group_delay_at_1_and_5_hz_ms": [
+          11.222720624860726,
+          11.853765451509293
+        ],
+        "timestamps_shifted_to_hide_filter_delay": false,
+        "choice_basis": "Separate 2-12s low-motion PSD contains substantial energy above 20Hz; one conservative cutoff, no outcome tuning",
+        "notch": false,
+        "acceleration_or_velocity_deadband": false
+      },
+      "process_noise_density": {
+        "acc": 0.1,
+        "gyro": 0.01,
+        "acc_bias_rw": 0.001,
+        "gyro_bias_rw": 0.0001
+      },
+      "measurement_std": {
+        "position_enu_m": [
+          0.1,
+          0.1,
+          0.2
+        ],
+        "velocity_enu_mps": [
+          0.1,
+          0.1,
+          0.15
+        ]
+      },
+      "initial_std": {
+        "position_m": [
+          0.1,
+          0.1,
+          0.2
+        ],
+        "velocity_mps": [
+          0.1,
+          0.1,
+          0.15
+        ],
+        "rotation_deg": [
+          3.0,
+          3.0,
+          3.0
+        ],
+        "acc_bias_mps2": [
+          0.2,
+          0.2,
+          0.2
+        ],
+        "gyro_bias_radps": [
+          0.02,
+          0.02,
+          0.02
+        ]
+      },
+      "initialization": "Same GNSS position/velocity, recorded IMU roll/pitch and dual-antenna heading; zero initial biases; no moving-start zero-velocity assumption",
+      "initial_min_filter_warmup_after_plan_start_s": 0.5,
+      "lever_arm_imu_to_left_antenna_m": [
+        0.02249510543438652,
+        0.6,
+        -0.09743700647852362
+      ],
+      "vehicle_forward_in_imu": [
+        0.9743700647852352,
+        0.0,
+        0.224951054343865
+      ],
+      "gnss_heading_usage": "Continuous quality-gated dual-antenna heading observation; independent of position/velocity gate",
+      "imu_time_shift_ns": -3000000,
+      "gnss_time_shift_ns": 0,
+      "max_imu_gap_s": 0.003,
+      "nis_gate_dof6": 22.457744484825323,
+      "adaptation_enabled": false,
+      "zupt_or_nhc_enabled": false,
+      "lidar_or_camera_enabled": false,
+      "gnss_priority": {
+        "position_std_floor_m": [
+          0.03,
+          0.03,
+          0.06
+        ],
+        "position_std_fallback_m": [
+          0.05,
+          0.05,
+          0.1
+        ],
+        "velocity_std_floor_mps": [
+          0.05,
+          0.05,
+          0.075
+        ],
+        "hdop_reference": 1.5,
+        "reported_ecef_to_enu": true
+      },
+      "heading": {
+        "std_deg": 1.0,
+        "nis_gate_dof1": 10.827566170662733,
+        "source_std_available": false
+      }
+    },
+    "camera_roi_bottom": 1240,
+    "camera_buffer_size": 64,
+    "pose_output_hz": 50.0,
+    "pose_quality": {
+      "short_imu_gap_max_s": 0.02,
+      "missing_acceleration_std_mps2": 3.0,
+      "missing_angular_rate_std_radps": 0.5,
+      "recovery_good_fixes": 2,
+      "initial_good_fixes": 3,
+      "recovery_continuous_imu_s": 0.05,
+      "gnss_max_age_s": 0.45,
+      "heading_max_age_s": 0.45,
+      "max_horizontal_std_m": 0.2,
+      "max_vertical_std_m": 0.35,
+      "max_attitude_std_deg": 5.0,
+      "max_yaw_std_deg": 2.0,
+      "max_rejoin_elapsed_s": 2.5,
+      "rejoin_position_base_m": 0.2,
+      "rejoin_acceleration_bound_mps2": 1.0,
+      "rejoin_tilt_limit_deg": 5.0,
+      "rejoin_yaw_base_deg": 3.0,
+      "rejoin_yaw_rate_limit_deg_s": 45.0,
+      "max_single_position_correction_m": 0.25,
+      "max_single_heading_correction_deg": 2.0
+    },
+    "imu_to_track_contact_midpoint_m": [
+      -0.9066340460591681,
+      0.35,
+      -3.185594874827366
+    ],
+    "imu_to_cutter_m": [
+      2.263796956863335,
+      0.35,
+      -2.2483823825355644
+    ],
+    "vehicle_geometry": {
+      "schema": "autohar.measured_tracked_vehicle.v1",
+      "frame_id": "track_contact_midpoint_ground_flu",
+      "vehicle_type": "dual_track",
+      "input_sha256": "9dbad9f3533e10cc953f0cb44a1be5609d36759ba6aee6b64dd644f2e5b2880e",
+      "source_measurement": {
+        "vehicle": "主车（左右双履带）",
+        "date": "2026-10-28",
+        "method": "measured",
+        "scope": "same_as_37min",
+        "header_state": "working",
+        "mount_state": "unchanged",
+        "pivot_turn": "not_supported",
+        "notes": ""
+      },
+      "measured_values_m": {
+        "imu_x": 1.6,
+        "imu_y": -0.35,
+        "imu_z": 2.9,
+        "antenna_x": 1.6,
+        "antenna_y": 0.25,
+        "antenna_z": 2.8,
+        "body_width": 2,
+        "body_left": 1,
+        "body_right": 1,
+        "body_front": 1.6,
+        "body_rear": 2,
+        "track_gauge": 1.3,
+        "left_track_width": 0.35,
+        "right_track_width": 0.35,
+        "left_contact_length": 2,
+        "right_contact_length": 2,
+        "contact_center_dx": 0,
+        "header_overhang_left": 0.4,
+        "header_overhang_right": 0.4,
+        "cutter_x": 3.3,
+        "cutter_y": 0,
+        "cutting_width": 2.8,
+        "cutter_z": 0.2,
+        "header_front_x": 3.4,
+        "header_rear_x": 1.75,
+        "left_radius": 3,
+        "right_radius": 3,
+        "overlap": 0,
+        "boundary_margin": 0.03,
+        "obstacle_margin": 0.03,
+        "lateral_error": 0.05
+      },
+      "rotation_C_from_IMU": [
+        [
+          0.9743700647852352,
+          0.0,
+          0.224951054343865
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          -0.224951054343865,
+          0.0,
+          0.9743700647852352
+        ]
+      ],
+      "rotation_basis": "existing mount_rotation; user confirmed unchanged installation",
+      "positions_C_m": {
+        "imu": [
+          1.6,
+          -0.35,
+          2.9
+        ],
+        "antenna": [
+          1.6,
+          0.25,
+          2.8
+        ],
+        "lidar": [
+          1.5977504894565615,
+          -0.35,
+          2.8902562993521475
+        ],
+        "vehicle": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "cutter": [
+          3.3,
+          0.0,
+          0.2
+        ]
+      },
+      "imu_to_left_antenna_m": [
+        0.02249510543438652,
+        0.6,
+        -0.09743700647852362
+      ],
+      "imu_to_track_contact_midpoint_m": [
+        -0.9066340460591681,
+        0.35,
+        -3.185594874827366
+      ],
+      "imu_to_cutter_m": [
+        2.263796956863335,
+        0.35,
+        -2.2483823825355644
+      ],
+      "bounds_C_m": {
+        "body": [
+          -2,
+          1.6,
+          -1,
+          1
+        ],
+        "header": [
+          1.75,
+          3.4,
+          -1.4,
+          1.4
+        ],
+        "left_track": [
+          -1.0,
+          1.0,
+          0.47500000000000003,
+          0.825
+        ],
+        "right_track": [
+          -1.0,
+          1.0,
+          -0.825,
+          -0.47500000000000003
+        ]
+      },
+      "polygons_C_m": {
+        "body": [
+          [
+            -2,
+            -1,
+            0.0
+          ],
+          [
+            1.6,
+            -1,
+            0.0
+          ],
+          [
+            1.6,
+            1,
+            0.0
+          ],
+          [
+            -2,
+            1,
+            0.0
+          ]
+        ],
+        "left_track": [
+          [
+            -1.0,
+            0.47500000000000003,
+            0.0
+          ],
+          [
+            1.0,
+            0.47500000000000003,
+            0.0
+          ],
+          [
+            1.0,
+            0.825,
+            0.0
+          ],
+          [
+            -1.0,
+            0.825,
+            0.0
+          ]
+        ],
+        "right_track": [
+          [
+            -1.0,
+            -0.825,
+            0.0
+          ],
+          [
+            1.0,
+            -0.825,
+            0.0
+          ],
+          [
+            1.0,
+            -0.47500000000000003,
+            0.0
+          ],
+          [
+            -1.0,
+            -0.47500000000000003,
+            0.0
+          ]
+        ],
+        "header": [
+          [
+            1.75,
+            -1.4,
+            0.0
+          ],
+          [
+            3.4,
+            -1.4,
+            0.0
+          ],
+          [
+            3.4,
+            1.4,
+            0.0
+          ],
+          [
+            1.75,
+            1.4,
+            0.0
+          ]
+        ],
+        "cutting_line": [
+          [
+            3.3,
+            -1.4,
+            0.2
+          ],
+          [
+            3.3,
+            1.4,
+            0.2
+          ]
+        ]
+      },
+      "body_length_m": 3.6,
+      "overall_length_m": 5.4,
+      "track_outer_width_m": 1.65,
+      "header_outer_width_m": 2.8,
+      "effective_cutting_width_m": 2.8,
+      "planning": {
+        "reference_frame": "track_contact_midpoint_ground_flu",
+        "kinematics": "differential_tracked",
+        "geometric_track_gauge_m": 1.3,
+        "body_bounds_C_m": [
+          -2,
+          1.6,
+          -1,
+          1
+        ],
+        "header_bounds_C_m": [
+          1.75,
+          3.4,
+          -1.4,
+          1.4
+        ],
+        "footprint_polygons_C_m": {
+          "body": [
+            [
+              -2,
+              -1,
+              0.0
+            ],
+            [
+              1.6,
+              -1,
+              0.0
+            ],
+            [
+              1.6,
+              1,
+              0.0
+            ],
+            [
+              -2,
+              1,
+              0.0
+            ]
+          ],
+          "left_track": [
+            [
+              -1.0,
+              0.47500000000000003,
+              0.0
+            ],
+            [
+              1.0,
+              0.47500000000000003,
+              0.0
+            ],
+            [
+              1.0,
+              0.825,
+              0.0
+            ],
+            [
+              -1.0,
+              0.825,
+              0.0
+            ]
+          ],
+          "right_track": [
+            [
+              -1.0,
+              -0.825,
+              0.0
+            ],
+            [
+              1.0,
+              -0.825,
+              0.0
+            ],
+            [
+              1.0,
+              -0.47500000000000003,
+              0.0
+            ],
+            [
+              -1.0,
+              -0.47500000000000003,
+              0.0
+            ]
+          ],
+          "header": [
+            [
+              1.75,
+              -1.4,
+              0.0
+            ],
+            [
+              3.4,
+              -1.4,
+              0.0
+            ],
+            [
+              3.4,
+              1.4,
+              0.0
+            ],
+            [
+              1.75,
+              1.4,
+              0.0
+            ]
+          ]
+        },
+        "geometry_kind": "measured footprint; no driving permission or collision costmap",
+        "effective_track_gauge_m": null,
+        "minimum_left_radius_m": 3,
+        "minimum_right_radius_m": 3,
+        "pivot_turn_supported": false,
+        "working_width_m": 2.8,
+        "overlap_m": 0,
+        "swath_spacing_m": 2.8,
+        "boundary_margin_m": 0.03,
+        "obstacle_margin_m": 0.03,
+        "lateral_error_target_m": 0.05,
+        "control_enabled": false,
+        "slip_calibrated": false,
+        "status": "measured_geometry_for_offline_planning; no route or drive command generated"
+      },
+      "instantaneous_rotation_center_assumed": false,
+      "unmodified_lidar_self_filter_reason": "Measured XY footprint is not a measured 3D body/header volume; retain existing self-mask and record separately"
+    }
+  },
+  "projection": {
+    "calibration_state": "uncalibrated_nominal_preview_only",
+    "intrinsics_source": "8mm_nominal_from_3p45um_pixel_pitch",
+    "extrinsics_source": "manual_field_overlay_20261125_1244_r2",
+    "image_topic": "/camera/image_color",
+    "cloud_topic": "/iv_points",
+    "output_topic": "/camera/lidar_overlay_nominal",
+    "adjusted_image_topic": "/camera/image_color_adjusted",
+    "publish_overlay": true,
+    "publish_adjusted_image": false,
+    "expected_image_width": 1624,
+    "expected_image_height": 1240,
+    "expected_camera_frame": "camera_optical_link",
+    "expected_lidar_frame": "lidar_link",
+    "fx": 2318.840579710145,
+    "fy": 2318.840579710145,
+    "cx": 811.5,
+    "cy": 619.5,
+    "distortion_coefficients": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "r_camera_lidar": [
+      -0.005576796692657,
+      -0.999686672789011,
+      0.024401958664935,
+      0.049599453210329,
+      -0.024648830546466,
+      -0.998464986563839,
+      0.998753620058463,
+      -0.004357912427761,
+      0.049721373868658
+    ],
+    "camera_center_in_lidar_m": [
+      -0.046,
+      -0.013,
+      -0.125
+    ],
+    "t_camera_lidar_m": [
+      -0.010202214561002,
+      -0.122846983269909,
+      0.052101185394711
+    ],
+    "min_camera_depth_m": 0.5,
+    "max_camera_depth_m": 100.0,
+    "color_min_range_m": 1.0,
+    "color_max_range_m": 70.0,
+    "color_range_step_m": 0.2,
+    "color_scheme": "gradient_enhanced",
+    "max_pair_delta_s": 0.06,
+    "max_output_rate_hz": 10.0,
+    "max_points": 80000,
+    "point_stride": 1,
+    "point_radius_px": 2,
+    "watermark_scale": 2,
+    "display_gain": 1.0
+  },
+  "new_model": "/home/router/Data/multimodal_training_20261019_i6p36e30/comparisons_5frame_20261020/expanded_training_20261020/segformer_extended/training/best",
+  "old_model": "/home/router/Data/ws_AutoHar_v2.0/data/analysis/all_labels_training_20261008/checkpoint",
+  "precision": "float16",
+  "input_size": 512,
+  "runtime": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping/runtime/bin/python",
+  "domain_id": 112,
+  "camera_buffer": 64,
+  "cloud_buffer": 48,
+  "prediction_queue": 48,
+  "pose_buffer_seconds": 10,
+  "max_segmentation_rate_hz": 10.0,
+  "pose_wait_wall_s": 0.6,
+  "map_points": 4096,
+  "ray_budget": 512,
+  "topic_counts": {
+    "image": 599,
+    "cloud": 600,
+    "imu": 31983,
+    "gnss": 320
+  },
+  "source_gaps_ms": {
+    "image": 200.039121,
+    "cloud": 101.384192,
+    "imu": 19.996966,
+    "gnss": 200.0
+  },
+  "main_window_navigation_gaps_ms": {
+    "imu": 2.005403,
+    "gnss": 200.0
+  },
+  "default_model_overwritten": false,
+  "vehicle_nodes": false,
+  "model_id": "segformer_extended:f57e6c5dcf8700a14c9a234f7308504476e33cc374cf9fdd5b2cee984b48c8fc",
+  "backend": "tensorrt",
+  "engine": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping/models/segformer_b0_fp16.engine",
+  "map_rate_hz": 5.0,
+  "display_rate_hz": 2.0,
+  "viewer_port": 8812,
+  "semantic_update": {
+    "voxel_m": 0.25,
+    "confidence_min": 0.5,
+    "margin_min": 0.1,
+    "max_history_weight": 2.0,
+    "observation_half_life_s": 1.0,
+    "reobserve_reset_s": 5.0,
+    "pending_limit_s": 0.75,
+    "minimum_weight": 0.05,
+    "age_notice_s": 30.0,
+    "max_pair_delta_s": 0.06
+  },
+  "prediction_buffer": 48,
+  "pose_reference_schema": "autohar.rigid_reference.v1",
+  "display_pose_reference": "vehicle",
+  "display_pose_time": "latest",
+  "timestamp_index": "/home/router/Data/ws_AutoHar_v2.0/data/analysis/capture_20261008_full/latest/quality/source_timestamp_indexes.npz",
+  "source_mode": "ordered_offline_replay",
+  "video_fps": 10,
+  "video_width": 1600,
+  "video_height": 900,
+  "playback_rate": 1.0,
+  "ffmpeg": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping/tools/ffmpeg/usr/bin/ffmpeg",
+  "video_bounds_m": [
+    -81.0,
+    -104.0,
+    230.0,
+    188.0
+  ],
+  "video_extent_source": {
+    "path": "/home/router/Data/semantic_mapping_full_20261026T014352Z/results/navigation_full/trajectory.csv",
+    "use": "display bounds only; no poses loaded for mapping"
+  },
+  "raw_files_before": "/home/router/Data/semantic_mapping_full_20261026T014352Z/evidence/bag_stats_before.json",
+  "scene_title": "37-minute recording",
+  "scope_label": "Full original session",
+  "gif_start_s": 10,
+  "bag_start_ns": 1791436358916296504,
+  "video_viewport": "fixed",
+  "vehicle": {
+    "schema": "autohar.measured_tracked_vehicle.v1",
+    "frame_id": "track_contact_midpoint_ground_flu",
+    "vehicle_type": "dual_track",
+    "input_sha256": "9dbad9f3533e10cc953f0cb44a1be5609d36759ba6aee6b64dd644f2e5b2880e",
+    "source_measurement": {
+      "vehicle": "主车（左右双履带）",
+      "date": "2026-10-28",
+      "method": "measured",
+      "scope": "same_as_37min",
+      "header_state": "working",
+      "mount_state": "unchanged",
+      "pivot_turn": "not_supported",
+      "notes": ""
+    },
+    "measured_values_m": {
+      "imu_x": 1.6,
+      "imu_y": -0.35,
+      "imu_z": 2.9,
+      "antenna_x": 1.6,
+      "antenna_y": 0.25,
+      "antenna_z": 2.8,
+      "body_width": 2,
+      "body_left": 1,
+      "body_right": 1,
+      "body_front": 1.6,
+      "body_rear": 2,
+      "track_gauge": 1.3,
+      "left_track_width": 0.35,
+      "right_track_width": 0.35,
+      "left_contact_length": 2,
+      "right_contact_length": 2,
+      "contact_center_dx": 0,
+      "header_overhang_left": 0.4,
+      "header_overhang_right": 0.4,
+      "cutter_x": 3.3,
+      "cutter_y": 0,
+      "cutting_width": 2.8,
+      "cutter_z": 0.2,
+      "header_front_x": 3.4,
+      "header_rear_x": 1.75,
+      "left_radius": 3,
+      "right_radius": 3,
+      "overlap": 0,
+      "boundary_margin": 0.03,
+      "obstacle_margin": 0.03,
+      "lateral_error": 0.05
+    },
+    "rotation_C_from_IMU": [
+      [
+        0.9743700647852352,
+        0.0,
+        0.224951054343865
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -0.224951054343865,
+        0.0,
+        0.9743700647852352
+      ]
+    ],
+    "rotation_basis": "existing mount_rotation; user confirmed unchanged installation",
+    "positions_C_m": {
+      "imu": [
+        1.6,
+        -0.35,
+        2.9
+      ],
+      "antenna": [
+        1.6,
+        0.25,
+        2.8
+      ],
+      "lidar": [
+        1.5977504894565615,
+        -0.35,
+        2.8902562993521475
+      ],
+      "vehicle": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cutter": [
+        3.3,
+        0.0,
+        0.2
+      ]
+    },
+    "imu_to_left_antenna_m": [
+      0.02249510543438652,
+      0.6,
+      -0.09743700647852362
+    ],
+    "imu_to_track_contact_midpoint_m": [
+      -0.9066340460591681,
+      0.35,
+      -3.185594874827366
+    ],
+    "imu_to_cutter_m": [
+      2.263796956863335,
+      0.35,
+      -2.2483823825355644
+    ],
+    "bounds_C_m": {
+      "body": [
+        -2,
+        1.6,
+        -1,
+        1
+      ],
+      "header": [
+        1.75,
+        3.4,
+        -1.4,
+        1.4
+      ],
+      "left_track": [
+        -1.0,
+        1.0,
+        0.47500000000000003,
+        0.825
+      ],
+      "right_track": [
+        -1.0,
+        1.0,
+        -0.825,
+        -0.47500000000000003
+      ]
+    },
+    "polygons_C_m": {
+      "body": [
+        [
+          -2,
+          -1,
+          0.0
+        ],
+        [
+          1.6,
+          -1,
+          0.0
+        ],
+        [
+          1.6,
+          1,
+          0.0
+        ],
+        [
+          -2,
+          1,
+          0.0
+        ]
+      ],
+      "left_track": [
+        [
+          -1.0,
+          0.47500000000000003,
+          0.0
+        ],
+        [
+          1.0,
+          0.47500000000000003,
+          0.0
+        ],
+        [
+          1.0,
+          0.825,
+          0.0
+        ],
+        [
+          -1.0,
+          0.825,
+          0.0
+        ]
+      ],
+      "right_track": [
+        [
+          -1.0,
+          -0.825,
+          0.0
+        ],
+        [
+          1.0,
+          -0.825,
+          0.0
+        ],
+        [
+          1.0,
+          -0.47500000000000003,
+          0.0
+        ],
+        [
+          -1.0,
+          -0.47500000000000003,
+          0.0
+        ]
+      ],
+      "header": [
+        [
+          1.75,
+          -1.4,
+          0.0
+        ],
+        [
+          3.4,
+          -1.4,
+          0.0
+        ],
+        [
+          3.4,
+          1.4,
+          0.0
+        ],
+        [
+          1.75,
+          1.4,
+          0.0
+        ]
+      ],
+      "cutting_line": [
+        [
+          3.3,
+          -1.4,
+          0.2
+        ],
+        [
+          3.3,
+          1.4,
+          0.2
+        ]
+      ]
+    },
+    "body_length_m": 3.6,
+    "overall_length_m": 5.4,
+    "track_outer_width_m": 1.65,
+    "header_outer_width_m": 2.8,
+    "effective_cutting_width_m": 2.8,
+    "planning": {
+      "reference_frame": "track_contact_midpoint_ground_flu",
+      "kinematics": "differential_tracked",
+      "geometric_track_gauge_m": 1.3,
+      "body_bounds_C_m": [
+        -2,
+        1.6,
+        -1,
+        1
+      ],
+      "header_bounds_C_m": [
+        1.75,
+        3.4,
+        -1.4,
+        1.4
+      ],
+      "footprint_polygons_C_m": {
+        "body": [
+          [
+            -2,
+            -1,
+            0.0
+          ],
+          [
+            1.6,
+            -1,
+            0.0
+          ],
+          [
+            1.6,
+            1,
+            0.0
+          ],
+          [
+            -2,
+            1,
+            0.0
+          ]
+        ],
+        "left_track": [
+          [
+            -1.0,
+            0.47500000000000003,
+            0.0
+          ],
+          [
+            1.0,
+            0.47500000000000003,
+            0.0
+          ],
+          [
+            1.0,
+            0.825,
+            0.0
+          ],
+          [
+            -1.0,
+            0.825,
+            0.0
+          ]
+        ],
+        "right_track": [
+          [
+            -1.0,
+            -0.825,
+            0.0
+          ],
+          [
+            1.0,
+            -0.825,
+            0.0
+          ],
+          [
+            1.0,
+            -0.47500000000000003,
+            0.0
+          ],
+          [
+            -1.0,
+            -0.47500000000000003,
+            0.0
+          ]
+        ],
+        "header": [
+          [
+            1.75,
+            -1.4,
+            0.0
+          ],
+          [
+            3.4,
+            -1.4,
+            0.0
+          ],
+          [
+            3.4,
+            1.4,
+            0.0
+          ],
+          [
+            1.75,
+            1.4,
+            0.0
+          ]
+        ]
+      },
+      "geometry_kind": "measured footprint; no driving permission or collision costmap",
+      "effective_track_gauge_m": null,
+      "minimum_left_radius_m": 3,
+      "minimum_right_radius_m": 3,
+      "pivot_turn_supported": false,
+      "working_width_m": 2.8,
+      "overlap_m": 0,
+      "swath_spacing_m": 2.8,
+      "boundary_margin_m": 0.03,
+      "obstacle_margin_m": 0.03,
+      "lateral_error_target_m": 0.05,
+      "control_enabled": false,
+      "slip_calibrated": false,
+      "status": "measured_geometry_for_offline_planning; no route or drive command generated"
+    },
+    "instantaneous_rotation_center_assumed": false,
+    "unmodified_lidar_self_filter_reason": "Measured XY footprint is not a measured 3D body/header volume; retain existing self-mask and record separately"
+  },
+  "vehicle_measurement_file": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping/config/inputs/autohar_vehicle_parameters_20261028T130517.json",
+  "vehicle_measurement_sha256": "9dbad9f3533e10cc953f0cb44a1be5609d36759ba6aee6b64dd644f2e5b2880e",
+  "parameter_application_schema": "autohar.measured_vehicle_application.v1"
+}

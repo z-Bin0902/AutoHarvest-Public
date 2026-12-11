@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="autohar_tracked_measured">
+  <!--MEASURED GROUND FOOTPRINT (tracked_measured.json); heights provisional; no inertia/drive plugin-->
+  <material name="body_blue">
+    <color rgba=".25 .48 .72 1" />
+  </material>
+  <material name="track_dark">
+    <color rgba=".15 .18 .2 1" />
+  </material>
+  <material name="header_gold">
+    <color rgba=".95 .7 .18 1" />
+  </material>
+  <link name="base_footprint" />
+  <link name="base_link" />
+  <joint name="base_joint" type="fixed">
+    <parent link="base_footprint" />
+    <child link="base_link" />
+  </joint>
+  <link name="body">
+    <visual>
+      <geometry>
+        <box size="3.9 2.9 1.8" />
+      </geometry>
+      <material name="body_blue" />
+    </visual>
+    <collision>
+      <geometry>
+        <box size="3.9 2.9 1.8" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="body_mount" type="fixed">
+    <parent link="base_link" />
+    <child link="body" />
+    <origin xyz="-0.51 0.1 1.55" />
+  </joint>
+  <link name="left_track">
+    <visual>
+      <geometry>
+        <box size="2.05 0.6 0.6" />
+      </geometry>
+      <material name="track_dark" />
+    </visual>
+    <collision>
+      <geometry>
+        <box size="2.05 0.6 0.6" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="left_track_mount" type="fixed">
+    <parent link="base_link" />
+    <child link="left_track" />
+    <origin xyz="0 0.84 0.3" />
+  </joint>
+  <link name="right_track">
+    <visual>
+      <geometry>
+        <box size="2.05 0.6 0.6" />
+      </geometry>
+      <material name="track_dark" />
+    </visual>
+    <collision>
+      <geometry>
+        <box size="2.05 0.6 0.6" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="right_track_mount" type="fixed">
+    <parent link="base_link" />
+    <child link="right_track" />
+    <origin xyz="0 -0.84 0.3" />
+  </joint>
+  <link name="header">
+    <visual>
+      <geometry>
+        <box size="1.45 3.4 0.25" />
+      </geometry>
+      <material name="header_gold" />
+    </visual>
+    <collision>
+      <geometry>
+        <box size="1.45 3.4 0.25" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="header_lift_joint" type="prismatic">
+    <parent link="base_link" />
+    <child link="header" />
+    <origin xyz="2.355 0.1 0.225" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0.5" effort="1" velocity="0.1" />
+  </joint>
+</robot>

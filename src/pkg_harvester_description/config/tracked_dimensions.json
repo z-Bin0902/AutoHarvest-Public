@@ -1,0 +1,65 @@
+{
+  "parameters": {
+    "body": [
+      -2.46,
+      1.44,
+      -1.35,
+      1.55
+    ],
+    "header": [
+      1.63,
+      3.08,
+      -1.6,
+      1.8
+    ],
+    "left_track": [
+      -1.025,
+      1.025,
+      0.54,
+      1.14
+    ],
+    "right_track": [
+      -1.025,
+      1.025,
+      -1.14,
+      -0.54
+    ],
+    "track_gauge": 1.68,
+    "track_width": 0.6,
+    "contact_length": 2.05,
+    "min_turning_radius": 3.0,
+    "cutting_width": 2.88,
+    "cutting_x": 2.43,
+    "cutting_y": 0.11,
+    "measurement_sha256": "6f8ca5da548b1f94a3411ebe510f3635fa52696ca8ccc3278f8001e1b0301fed",
+    "track_height": 0.6,
+    "body_bottom": 0.65,
+    "body_height": 1.8,
+    "header_bottom": 0.1,
+    "header_height": 0.25,
+    "header_lift": 0.5
+  },
+  "source": "pkg_harvester_description/config/tracked_measured.json",
+  "reference": "track_contact_center",
+  "axes": "x forward, y left, z up",
+  "total_length_m": 5.54,
+  "body_width_m": 2.9000000000000004,
+  "header_width_m": 3.4000000000000004,
+  "track_outer_width_m": 2.28,
+  "working_width_assumption": "Measured effective cutting width 2.88 m (cutter C x 2.43, y +0.11)",
+  "provisional_parameters": [
+    "track_height",
+    "body_bottom",
+    "body_height",
+    "header_bottom",
+    "header_height",
+    "header_lift"
+  ],
+  "lift_model": "Vertical translation; constant XY envelope in all lift positions",
+  "motion_model": "ideal differential tracked kinematics with bounded curvature; no pivot turn",
+  "limitations": [
+    "Heights are provisional; ground footprints are the measured sheet values.",
+    "Effective gauge, soil slip, inertia and actuator response are not calibrated.",
+    "URDF is for geometry/visualisation; ros2_control is overlaid by pkg_harvester_c8_control."
+  ]
+}

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>autohar_semantic_mapping</name>
+  <version>0.1.0</version>
+  <description>Measured-vehicle perception chain (TensorRT SegFormer, ESKF v4 navigation, native incremental semantic map, live/replay roles), consolidated from the 20261028 measured-vehicle release. Code and configuration live here; models, runtime and per-run outputs live in the deployment root data/semantic_mapping.</description>
+  <maintainer email="2332550790@qq.com">zbin</maintainer>
+  <license>Apache-2.0</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>eigen</depend>
+  <exec_depend>pkg_harvester_localization</exec_depend>
+  <exec_depend>autohar_segformer</exec_depend>
+  <exec_depend>autohar_lidar_camera_preview</exec_depend>
+  <depend>autohar_data_capture_interfaces</depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>nlohmann_json</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

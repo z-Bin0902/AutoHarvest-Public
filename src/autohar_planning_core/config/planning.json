@@ -1,0 +1,305 @@
+{
+  "schema": "autohar.planning_core.config.v1",
+  "note": "Single algorithm configuration for the walking runtime (real vehicle), its kinematic simulations and the recorded-data shadow simulation.",
+  "tick_hz": 10.0,
+  "mission": {
+    "crop_side": 1,
+    "crop_side_note": "+1 = uncut rice on the left of the boundary (counter-clockwise perimeter, turn left at corners); -1 mirrors it",
+    "allow_opposite_side": false,
+    "header_feedback": "Forward passage updates harvested history. Reverse requires ground the vehicle actually cut or drove over under the body/track core; the operator permits up to 0.20 m of observed standing crop at each outer edge of the body, and the header may overhang observed standing crop while reversing. Reverse cannot open new cells."
+  },
+  "timing": {
+    "pose_extrapolation_max_s": 1.0,
+    "map_stale_s": 2.5,
+    "camera_stale_s": 1.0,
+    "map_latency_model": "available = max(image receipt, bracketing pose emitted, cloud receipt) + measured segmentation ms + measured map ms",
+    "plan_lease_s": 0.6,
+    "plan_timeout_s": 2.0,
+    "plan_fault_s": 10.0,
+    "plan_timeout_note": "2026-11-09 (user approved): plan age counts from the inputs of the plan in hand, so just before the next plan arrives it is two planning round trips. Older than plan_timeout_s the gate holds at zero like a brief input outage (HOLD, reason waiting_for_late_plan; the controller already slows down past plan_lease_s) and resumes on a fresh executable plan after standstill; older than plan_fault_s it latches planner_timeout. Before, plan_timeout_s latched the fault: a recorded replay stopped on two 1.07 s / 1.04 s ticks in a row."
+  },
+  "planning": {
+    "overlap_m": 0.2,
+    "crop_edge_allowance_m": 0.2,
+    "crop_edge_allowance_note": "Operator-approved (2026-11-08, was 0.15): observed standing crop may touch the outer 20 cm of the body on each side. Inner footprint still needs reverse-ground evidence. Full obstacle/unknown checks and calibrated geometry remain unchanged.",
+    "reverse_on_driven_ground": true,
+    "reverse_on_driven_ground_note": "Operator rule 2026-11-08: any reverse may run where the vehicle actually cut or drove since the last observation (inner body/tracks); the outer allowance band of the body and the header may overhang observed standing crop. Obstacles, unknown ground and the bank keep-out are never allowed. false = only confirmed harvested ground (old rule).",
+    "turn_radii_m": [
+      4.0,
+      5.0
+    ],
+    "corner_search": {
+      "enabled": true,
+      "radius_m": null,
+      "gentle_radius_m": 16.0,
+      "yaw_bins": 100,
+      "xy_cell_m": 0.4,
+      "heading_tol_deg": 8.0,
+      "lateral_band_m": 1.2,
+      "along_m": [
+        -2.0,
+        15.0
+      ],
+      "follow_m": 6.0,
+      "weight": 2.0,
+      "max_expand": 6000,
+      "max_s": 3.0,
+      "slice_s": 0.25,
+      "window_half_m": 30.0,
+      "note": "2026-11-08: when no single Reeds-Shepp curve reaches the next edge, search a turn of several forward (cutting) and reverse moves onto it: weighted hybrid A* over steps of radius_m (null = smallest turn_radii_m), gentle arcs (gentle_radius_m; one yaw bin per step) and straight steps. A reverse step uses ground cut or driven over, including the ground earlier forward steps of the same plan cut (same rules as every reverse); every footprint stays out of the keep-out. The exit may lie up to lateral_band_m inside the next edge line (edge following moves out to it, the corner tip stays as remaining crop). Budget max_expand nodes / max_s seconds of search per attempt.",
+      "slice_note": "2026-11-09: the vehicle faults when a plan is older than timing.plan_timeout_s (2 s), and max_s alone exceeds it. The search runs at most slice_s per planning tick and goes on over the following ticks while the vehicle holds at the corner (same budget, same result). It restarts when it was not resumed for resume_gap_s (default 3 s) or the vehicle moved resume_move_m (default 0.05 m) or 0.03 rad, so while the vehicle still rolls to a stop it starts again each tick and the turn begins where the vehicle stands (a turn searched from a pose the vehicle then rolled past left the headland lap unable to continue on the 24.45 mu field)."
+    },
+    "edge_gate_initial_m": 3.0,
+    "edge_gate_tracked_m": 1.0,
+    "edge_min_rows": 6,
+    "edge_min_span_m": 2.5,
+    "edge_max_slope_deg": 30,
+    "edge_memory_s": 30.0,
+    "edge_memory_finish_s": 12.0,
+    "edge_blend_min_m": 5.0,
+    "edge_blend_per_m": 4.0,
+    "edge_blend_urgent_m": 5.0,
+    "row_end_slow_m": 10.0,
+    "row_end_trigger_m": 0.3,
+    "row_end_overrun_m": 0.3,
+    "row_end_notch_m": 2.0,
+    "block_margin_m": 0.3,
+    "corner_entry_backoff_m": [
+      0.0,
+      2.0,
+      4.0
+    ],
+    "corner_cut_lead_m": 0.5,
+    "follow_after_entry_m": 8.0,
+    "seek_radius_m": 40.0,
+    "seek_targets": 3,
+    "rs_per_target": 14,
+    "rs_evaluate": 60,
+    "replan_min_interval_s": 1.0,
+    "deviation_replan_m": 2.0,
+    "deviation_replan_deg": 35,
+    "exit_heading_deg": 20,
+    "exit_lateral_m": 1.2,
+    "guard_distance_m": 5.0,
+    "reverse_deviation_m": 0.2,
+    "reverse_deviation_note": "2026-11-09 operator: 20 cm off the planned reverse is accepted, the flow must not stop. The run-time reverse guard checks the sideways deviation from the plan (offset across the path + heading error at the header front; rolling past the start of a reverse is not a deviation), the planned run again on the current map, and that the deviation puts no more of the footprint on impassable cells than the plan has. null = the actual footprint against the reverse ground rules (stopped field A cleanup at a few cm of tracking error). OUTER_RETRACE keeps its measured-return check.",
+    "guard_release_s": 1.0,
+    "row_end_latch_deg": 30,
+    "unknown_body_reject": 0.35,
+    "weights": {
+      "length": 1.0,
+      "reverse": 0.5,
+      "gear_change": 5.0,
+      "crush": 25.0,
+      "unknown": 6.0,
+      "raised_header_rice": 2.0,
+      "harvest": 0.5
+    },
+    "map_regularization": {
+      "enabled": true,
+      "period_s": 1.0,
+      "window_half_m": 48.0,
+      "commit_half_m": 40.0,
+      "params": {},
+      "note": "Derived continuous layer; raw observations unchanged; cells observed or swept after the last run fall back to raw"
+    },
+    "boundary": {
+      "clearance_m": null,
+      "window_half_m": 60.0,
+      "rebuild_move_m": 5.0,
+      "escape_relax_m": 6.0,
+      "shift_max_m": 2.0,
+      "shift_step_m": 0.1,
+      "shift_ramp_before_m": 4.0,
+      "shift_ramp_after_m": 2.0,
+      "stop_margin_m": 0.5,
+      "note": "Impassable cells are the map boundary (hard). Keep-out = impassable cells + clearance; clearance null = vehicle boundary_margin_m + lateral_error_target_m (measured sheet: 0.1 + 0.1 m). Every planned footprint (body, body-header link, header) must stay out; outside the checked window counts as impassable. Escape (recorded footprint already in the keep-out): for escape_relax_m the band is waived and the footprint points inside impassable cells may not exceed the present count (+5%, min 2; 0 if none now).",
+      "escape_tolerance": 0.05,
+      "note_shift": "shift_max_m 2.0 (was 1.5): an isolated impassable cell under the header middle needs ~1.7 m to clear the 0.20 m band; the edge line moves into the crop (or onto harvested ground) instead of stopping"
+    },
+    "map": {
+      "cleared_tall_blocked_m": 1.4,
+      "visual_harvested": "crop",
+      "visual_harvested_note": "Operator decision 2026-11-10 (field test: the camera labelled standing rice harvested). crop = a camera 'harvested' label on ground this vehicle has not cut or driven is stored as standing crop: it ends no row and gives no ground to turn or reverse on; inside the vehicle's own outer pass it is crop for the headland laps and lanes, and beyond that pass (a neighbour's stubble past the bank, the field entrance) it is not taken into the field. Ground another machine really harvested costs an empty pass. A harvested label on ground the vehicle did cut is kept. label = take the label as it is; needed for fields bounded by harvested ground without a bank, such as the ROS simulation plant (walk.launch.py visual_harvested:=auto).",
+      "note": "LiDAR free-space carving deactivates canopy cells although the ground class is unchanged: keep the last label (stale) until re-observed; a carved impassable label higher than this above the vehicle ground was a moving object and becomes unknown. Native pending disagreements keep the native winner; only a timed-out disagreement is a conflict."
+    },
+    "opening_passes_max": 6,
+    "opening_min_crop_m2": 2.0,
+    "opening_backoff_m": [
+      12.0,
+      16.0,
+      9.0
+    ],
+    "opening_same_corner_m": 15.0,
+    "height_consistency": {
+      "enabled": true,
+      "ground": "vehicle C ground at planning time; skipped while the vehicle stands on a road cell",
+      "classes": {
+        "rice": {
+          "good": [
+            0.75,
+            1.75
+          ],
+          "bad": [
+            0.45,
+            2.3
+          ],
+          "up": 1.1,
+          "down": 0.5
+        },
+        "harvested": {
+          "good": [
+            -0.1,
+            0.45
+          ],
+          "bad": [
+            -0.4,
+            0.8
+          ],
+          "up": 1.1,
+          "down": 0.5
+        },
+        "road": {
+          "good": [
+            0.2,
+            0.85
+          ],
+          "bad": [
+            -0.2,
+            1.3
+          ],
+          "up": 1.1,
+          "down": 0.6
+        },
+        "blocked": {
+          "good": [
+            0.15,
+            3.0
+          ],
+          "bad": [
+            -9.0,
+            9.0
+          ],
+          "up": 1.1,
+          "down": 1.0
+        }
+      },
+      "evidence": "class_height_stats_20261031.json (20261008 full run, 14 M labelled cells 4-30 m)"
+    },
+    "opening_reset_m": 25.0,
+    "opening_forward_m": [
+      10.0,
+      14.0,
+      7.0
+    ],
+    "route": {
+      "crush_m2": 10.0,
+      "cell_m": 1.0,
+      "margin_m": 30.0,
+      "crop_cost": 8.0,
+      "hop_m": 6.0,
+      "max_cells": 60000,
+      "seek_entries": 2,
+      "note": "A* over observed ground (harvested/road 1, standing crop crop_cost, unknown/impassable + clearance excluded) then hop_m Reeds-Shepp hops; used by mission lane connections, outer corner approaches and the local planner seek when no direct candidate is safe or the best crushes more than crush_m2"
+    }
+  },
+  "control": {
+    "v_max_mps": 0.6,
+    "v_max_note": "C8 harvester hard limit (user, 2026-11-03): no planned or commanded travel speed above 0.6 m/s; C8 request 450 = 0.5 m/s",
+    "v_harvest": 0.6,
+    "v_harvest_low_conf": 0.55,
+    "v_turn_cut": 0.5,
+    "v_reverse": 0.5,
+    "v_transit": 0.6,
+    "accel": 0.35,
+    "decel": 0.45,
+    "alpha_max": 0.6,
+    "lookahead_base": 2.5,
+    "lookahead_gain": 2.0,
+    "lookahead_min": 3.0,
+    "lookahead_max": 6.0,
+    "lookahead_reverse": 2.5,
+    "segment_switch_m": 0.3,
+    "stop_speed_mps": 0.08,
+    "stop_confirm_s": 0.6,
+    "max_heading_err_deg": 60,
+    "kinematic_note": "Ideal differential tracks: vL = v - b*omega/2, vR = v + b*omega/2, b = measured track gauge (vehicle_geometry.planning.geometric_track_gauge_m); |omega| <= |v|/R_min (no pivot).",
+    "lateral_accel_max": 0.35,
+    "profile_min_speed": 0.05,
+    "profile_start_speed": 0.2
+  },
+  "field_mission": {
+    "field_entry_reach_m": 8.0,
+    "no_progress_s": 45.0,
+    "cleanup_rounds": 2,
+    "cleanup_min_gain_m2": 2.0,
+    "residual_tolerance_m2": 0.0,
+    "stall_s": 20.0,
+    "stall_limit": 3,
+    "short_lane_m": 5.0,
+    "short_lane_lead_in_m": 3.0,
+    "corner_observe_max_m": 8.0,
+    "corner_observe_step_m": 2.0,
+    "corner_failure": "edge_follow",
+    "corner_failure_note": "edge_follow (operator decision 2026-11-08): harvest the outer pass by edge following; before turning, cut straight on along the pass just driven while crop is ahead and the footprint is clear; turn with a Reeds-Shepp curve or, where none fits, a searched turn of several forward and reverse moves (planning.corner_search); if that stays unreachable cut the next lane into the crop parallel to the incoming pass (reverse along the lane just cut, S-shift onto the lane, cut to the safe limit) and plan the corner again. Corner tips left uncut are remaining crop for coverage/cleanup; no cut count per corner. three_cuts = the previous mandatory three measured cuts per outer corner; continue/defer/stop = older variants.",
+    "corner_reverse_m": [],
+    "corner_reverse_note": "edge_follow: reverse-only attempts (distance along the driven track) before inward lanes; empty since 2026-11-08 (the corner search reverses as part of a turn). Attempts at one corner reset after corner_reverse_reset_s or beyond corner_reverse_same_m from its first row end.",
+    "corner_inward_lanes": 3,
+    "corner_lane_back_m": 15.0,
+    "corner_lane_beyond_m": 6.0,
+    "corner_inward_note": "edge_follow: at most corner_inward_lanes inward lanes per corner, each parallel to the pass that ran into the corner and k swaths into the crop (k = next lane from the current position), reached after reversing up to corner_lane_back_m along the lane just cut; the lane may run corner_lane_beyond_m past the reversal start before the bank limit.",
+    "corner_reverse_same_m": 12.0,
+    "corner_reverse_reset_s": 300.0,
+    "corner_retry_s": 60.0,
+    "corner_retry_rounds": 3,
+    "corner_observe_wait_s": 3.0,
+    "outer_corner_min_area_m2": 50.0,
+    "outer_corner_min_turn_deg": 45.0,
+    "outer_corner_min_edge_m": 6.0,
+    "outer_corner_match_m": 3.0,
+    "connect_evaluate": 3,
+    "connect_choices": 3,
+    "connect_slice_s": 0.3,
+    "connect_slice_note": "2026-11-09: choosing the next lane checks up to 2 x connect_choices direct connections (up to 13 Reeds-Shepp candidates each, one safety check 0.02-0.2 s) and then a route; at once that took 0.9-5 s, past timing.plan_timeout_s (the vehicle faults). The checks go on over planning ticks, connect_slice_s of each, while the vehicle stands still; same order, same choice. null = all in one tick.",
+    "headland_passes": 2,
+    "headland_room_quantile": 0.05,
+    "lane_end_edge_m": 8.0,
+    "lane_heading": "fewest_lanes",
+    "headland_laps_note": "edge_follow (operator decision 2026-11-09): after the outer pass closes, edge following continues inside the boundary (phase HEADLAND_LAPS) until the harvested headland leaves room to turn at the lane ends: the headland_room_quantile of the distances from the rim of the largest remaining crop piece to impassable ground, less the keep-out, must reach the headland the lane connection itself needs (FieldMission.headland_need: the smallest straight headland in which a Reeds-Shepp connection of planning.turn_radii_m turns from a lane end into the neighbouring uncut lane with this vehicle, keep-out and reverse rules, the lanes meeting the headland at the largest angle off its normal among the outline edges of at least lane_end_edge_m they end against; 6.7 m for the measured vehicle and square ends, about 7.0-7.7 m at 15-35 degrees, i.e. three or four laps). No lap count. The lanes then run to the crop edge (no cross headland strips; headland_passes applies to the three_cuts flow only), in the direction across which the remaining piece is narrowest (lane_heading fewest_lanes; entry = the vehicle heading at the start, the earlier rule). No progress while lapping hands over to the lanes.",
+    "unstick_s": 10.0,
+    "unstick_m": 8.0,
+    "unstick_avoid_after": 2,
+    "unstick_avoid_m": 15.0,
+    "unstick_avoid_s": 180.0,
+    "unstick_avoid_seek_m": 25.0,
+    "corner_pose_gap_s": 1.5,
+    "seek_loop_count": 4,
+    "seek_loop_m": 15.0,
+    "seek_loop_s": 180.0,
+    "seek_loop_gain_m2": 30.0,
+    "unstick_give_up": 4,
+    "progress_move_m": 8.0
+  },
+  "c8_preview": {
+    "note": "Dry-run mirror of src/pkg_harvester_c8_control protocol.hpp map_tracks()/encode(); example speed map, calibration_confirmed=false; geometry from pkg_harvester_description/config/tracked_measured.json (gauge 1.68 m), the same source as the package; speed map = field measurement 450 per 0.5 m/s (2026-11-03), capped at 0.6 m/s",
+    "linear_deadband": 0.01,
+    "angular_deadband": 0.01,
+    "reverse_steering_sign": -1,
+    "forward_speeds": [
+      0.0,
+      0.6
+    ],
+    "forward_requests": [
+      0.0,
+      540.0
+    ],
+    "reverse_speeds": [
+      0.0,
+      0.6
+    ],
+    "reverse_requests": [
+      0.0,
+      540.0
+    ]
+  }
+}

@@ -1,0 +1,147 @@
+# robot_localization configuration (Stage 4: localization).
+#
+# Dual-EKF + navsat_transform (the standard robot_localization GPS pattern):
+#
+#   ekf_filter_node_odom  (world_frame=odom)
+#       in : /ackermann_steering_controller/odometry (wheel vx, vyaw)
+#            /imu/data                                (yaw, vyaw, ax)
+#       out: TF odom->base_footprint   +  /odometry/filtered
+#       => smooth, continuous, locally-accurate. NEVER jumps. Nav2 controller
+#          + costmaps live here.
+#
+#   navsat_transform
+#       in : /imu/data  /gps/fix  /odometry/filtered
+#       out: /odometry/gps (GPS fix expressed in the map/ENU frame)
+#            /gps/filtered (optional, for debugging)
+#
+#   ekf_filter_node_map   (world_frame=map)
+#       in : wheel odom + /imu/data + /odometry/gps (absolute X,Y)
+#       out: TF map->odom              +  /odometry/filtered/global
+#       => globally-referenced. May jump when GPS corrects; that jump is
+#          absorbed by map->odom so odom->base stays smooth.
+#
+# Resulting TF tree:  map -> odom -> base_footprint -> base_link -> chassis ...
+#
+# World is ENU (worlds/empty.sdf spherical_coordinates, heading_deg=0), and the
+# gz IMU reports orientation in that ENU frame, so navsat yaw_offset = 0.0
+# (IMU yaw 0 == facing East == ENU convention). Flat field => two_d_mode: true.
+#
+# Config array index: [X, Y, Z, roll, pitch, yaw,
+#                       vX, vY, vZ, vroll, vpitch, vyaw,
+#                       aX, aY, aZ]
+
+# ===========================================================================
+# LOCAL EKF  (odom frame) — smooth, no GPS
+# ===========================================================================
+ekf_filter_node_odom:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 30.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+    publish_tf: true
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: odom
+
+    # Wheel odometry: trust body-frame forward speed + yaw rate only
+    odom0: /ackermann_steering_controller/odometry
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  false, false,
+                   false, false, true,
+                   false, false, false]
+    odom0_differential: false
+    odom0_relative: false
+    odom0_queue_size: 10
+
+    # IMU: absolute yaw (relative to start) + yaw rate + forward accel
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, true,
+                  false, false, false,
+                  false, false, true,
+                  true,  false, false]
+    imu0_differential: false
+    imu0_relative: true
+    imu0_remove_gravitational_acceleration: true
+    imu0_queue_size: 10
+
+# ===========================================================================
+# GLOBAL EKF  (map frame) — fuses GPS, may jump
+# ===========================================================================
+ekf_filter_node_map:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 30.0
+    sensor_timeout: 0.1
+    two_d_mode: true
+    # TOPIC-ONLY by default: /odometry/filtered/global (GPS-fused reference)
+    # WITHOUT the map->odom TF, so it can run alongside slam_toolbox (the TF
+    # owner). GPS-primary mode overrides this to true from the launch file
+    # (global_ekf_tf:=true, run without SLAM).
+    publish_tf: false
+
+    map_frame: map
+    odom_frame: odom
+    base_link_frame: base_footprint
+    world_frame: map
+
+    odom0: /ackermann_steering_controller/odometry
+    odom0_config: [false, false, false,
+                   false, false, false,
+                   true,  false, false,
+                   false, false, true,
+                   false, false, false]
+    odom0_differential: false
+    odom0_relative: false
+    odom0_queue_size: 10
+
+    # Absolute position from GPS (via navsat_transform)
+    odom1: /odometry/gps
+    odom1_config: [true,  true,  false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false,
+                   false, false, false]
+    odom1_differential: false
+    odom1_relative: false
+    odom1_queue_size: 10
+
+    imu0: /imu/data
+    imu0_config: [false, false, false,
+                  false, false, true,
+                  false, false, false,
+                  false, false, true,
+                  true,  false, false]
+    imu0_differential: false
+    # ABSOLUTE yaw here (unlike ekf_odom): navsat_transform produces /odometry/gps
+    # XY in the ENU map frame using the IMU's absolute ENU heading. If map-frame
+    # yaw were start-relative, heading and GPS XY would disagree whenever the
+    # robot doesn't spawn facing East, and the EKF would fight itself.
+    imu0_relative: false
+    imu0_remove_gravitational_acceleration: true
+    imu0_queue_size: 10
+
+# ===========================================================================
+# navsat_transform — GPS (lat/lon) -> map-frame Odometry
+# ===========================================================================
+navsat_transform:
+  ros__parameters:
+    use_sim_time: true
+    frequency: 30.0
+    delay: 3.0                       # s; wait for /odometry/filtered to settle
+    magnetic_declination_radians: 0.0
+    yaw_offset: 0.0                  # gz IMU is ENU (0 == East); no offset
+    zero_altitude: true              # 2D field
+    # Name differs across robot_localization versions (utm -> cartesian); set
+    # BOTH false so navsat never broadcasts its own transform regardless of
+    # which one this build reads (ekf_map owns map->odom). Unknown keys are
+    # ignored by robot_localization, so listing both is safe.
+    broadcast_utm_transform: false
+    broadcast_cartesian_transform: false
+    publish_filtered_gps: true       # /gps/filtered for sanity-checking
+    use_odometry_yaw: false          # take heading from the IMU
+    wait_for_datum: false            # auto-init origin from first fix + heading

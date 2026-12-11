@@ -1,0 +1,89 @@
+# ros2_control configuration for the harvester (Stage 3: "make it move").
+#
+# Loaded by the ign_ros2_control system plugin (see urdf/ros2_control.xacro),
+# which hosts the controller_manager *inside* the Gazebo (Ignition Fortress)
+# process. Spawned by gz_sim.launch.py.
+#
+# Vehicle layout: FRONT wheels drive (traction), REAR knuckles steer.
+#   -> ackermann_steering_controller with front_steering: false.
+#
+# Geometry numbers are the single-source values from
+# pkg_harvester_description/config/dimensions.yaml. Keep them in sync.
+
+controller_manager:
+  ros__parameters:
+    update_rate: 100          # Hz; <= physics rate (250 Hz / 4 ms step)
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    ackermann_steering_controller:
+      type: ackermann_steering_controller/AckermannSteeringController
+
+    header_lift_position_controller:
+      type: position_controllers/JointGroupPositionController
+
+# ---------------------------------------------------------------------------
+# Ackermann steering controller
+#
+# front_steering: false  -> the REAR wheels steer, the FRONT wheels provide
+# traction. With that flag the library treats:
+#   front_wheels_names = traction joints  (velocity command)
+#   rear_wheels_names  = steering joints  (position command)
+#
+# Command input (use_stamped_vel: false):
+#   geometry_msgs/Twist on  /ackermann_steering_controller/reference_unstamped
+# Outputs:
+#   nav_msgs/Odometry  on   /ackermann_steering_controller/odometry
+#   tf2_msgs/TFMessage on   /ackermann_steering_controller/tf_odometry
+#     ^ NOTE: Humble publishes the odom->base TF on ~/tf_odometry, NOT /tf.
+#       gz_sim.launch.py relays it onto /tf. When robot_localization (Stage 4)
+#       takes over odom->base, set enable_odom_tf: false and drop the relay.
+# ---------------------------------------------------------------------------
+ackermann_steering_controller:
+  ros__parameters:
+    use_sim_time: true
+
+    reference_timeout: 0.5         # s; zero the command if no msg within this
+    front_steering: false          # rear-wheel steering
+    open_loop: false               # use wheel feedback for odometry
+    position_feedback: false       # traction feedback is velocity, not position
+    use_stamped_vel: false         # subscribe to Twist on ~/reference_unstamped
+    velocity_rolling_window_size: 10
+
+    # ORDER MUST BE [RIGHT, LEFT]: steering_odometry.cpp builds the command
+    # vectors as {Wr, Wl} (traction) and {alpha_r, alpha_l} (steering) -- index 0
+    # is the RIGHT wheel, index 1 the LEFT. Listing [left, right] here swapped the
+    # differential + Ackermann angles L<->R, which turned the front axle into a
+    # reverse skid-steer (commanded left -> vehicle yawed right) and made the rear
+    # wheels roll asymmetrically. Front = driven/traction; rear = steered.
+    front_wheels_names: [drive_fr_joint, drive_fl_joint]   # [right, left]
+    rear_wheels_names:  [steer_rr_joint, steer_rl_joint]   # [right, left]
+
+    # Kinematics (metres). From dimensions.yaml.
+    wheelbase: 2.9365              # front axle <-> rear axle
+    front_wheel_track: 2.020       # driven-axle track (traction differential)
+    rear_wheel_track: 1.3765       # rear kingpin track (Ackermann geometry)
+    front_wheels_radius: 0.547     # drive wheel radius (OD 1.094)
+    rear_wheels_radius: 0.317      # steer wheel radius (OD 0.634)
+
+    # Odometry frames. base_footprint is the URDF root (ground projection),
+    # so publish odom->base_footprint to keep a single, conflict-free TF tree:
+    #   odom -> base_footprint -> base_link -> chassis_frame -> ...
+    base_frame_id: base_footprint
+    odom_frame_id: odom
+    enable_odom_tf: true
+
+    pose_covariance_diagonal:  [0.01, 0.01, 0.0, 0.0, 0.0, 0.02]
+    twist_covariance_diagonal: [0.01, 0.0,  0.0, 0.0, 0.0, 0.02]
+
+# ---------------------------------------------------------------------------
+# Stage 6: header lift. Commands the EXISTING header_lift_joint (no new links).
+# Command: Float64MultiArray on /header_lift_position_controller/commands
+#   data: [angle]   rad;  0.0 = down/harvest (horizontal),  0.524 = up/transit
+# ---------------------------------------------------------------------------
+header_lift_position_controller:
+  ros__parameters:
+    joints:
+      - header_lift_joint

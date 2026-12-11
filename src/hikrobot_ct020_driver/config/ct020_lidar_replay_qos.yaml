@@ -1,0 +1,53 @@
+/iv_points:
+  history: keep_last
+  depth: 10
+  reliability: reliable
+  durability: volatile
+
+/camera/image_raw:
+  history: keep_last
+  depth: 10
+  reliability: reliable
+  durability: volatile
+
+/camera/camera_info:
+  history: keep_last
+  depth: 128
+  reliability: reliable
+  durability: volatile
+
+/camera/trigger_event:
+  history: keep_last
+  depth: 128
+  reliability: reliable
+  durability: volatile
+
+/camera/frame_trigger_association:
+  history: keep_last
+  depth: 128
+  reliability: reliable
+  durability: volatile
+
+/imu/data:
+  history: keep_last
+  depth: 256
+  reliability: best_effort
+  durability: volatile
+
+/gnss/rmc:
+  history: keep_last
+  depth: 128
+  reliability: reliable
+  durability: volatile
+
+/gnss/nav:
+  history: keep_last
+  depth: 128
+  reliability: reliable
+  durability: volatile
+
+/gnss/nav/raw:
+  history: keep_last
+  depth: 256
+  reliability: reliable
+  durability: volatile

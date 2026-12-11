@@ -1,0 +1,81 @@
+# Point-LIO parameters for the harvester SIMULATION (gz gpu_lidar 16x1024
+# @10 Hz via cloud_adapter -> /points_lio, gz IMU @200 Hz on /imu/data).
+# Node: point_lio/pointlio_mapping, launched by pointlio_sim.launch.py.
+/**:
+    ros__parameters:
+        use_imu_as_input: true           # IMU-driven propagation; without it straight-line
+                                         # translation is unobservable (see CSV analysis)
+        prop_at_freq_of_imu: true
+        check_satu: false                # sim IMU has no saturation
+        init_map_size: 30            # 3s of scans at 10 Hz; larger initial map = better
+                                         # scan-matching constraints during first motion
+        point_filter_num: 8    # Jetson budget; raise to 6/8 if lio rate < 10 Hz
+        space_down_sample: true
+        filter_size_surf: 0.5
+        filter_size_map: 0.5
+        cube_side_length: 500.0
+        runtime_pos_log_enable: false
+        odom_only: false
+        # keep LIO's TF subtree separate from the mission tree (map/odom/base_link)
+        odom_header_frame_id: "lio_odom"
+        odom_child_frame_id: "lio_body"
+
+        common:
+            lid_topic: "/points_lio"
+            imu_topic: "/imu/data"
+            con_frame: false
+            con_frame_num: 1
+            cut_frame: false
+            cut_frame_time_interval: 0.1
+            time_lag_imu_to_lidar: 0.0   # same sim clock -> zero lag
+
+        preprocess:
+            lidar_type: 2                # velodyne-style cloud (x y z intensity time ring)
+            scan_line: 64
+            scan_rate: 10
+            timestamp_unit: 0            # cloud_adapter writes `time` in SECONDS
+            blind: 2.0
+
+        mapping:
+            imu_en: true
+            start_in_aggressive_motion: false
+            extrinsic_est_en: false      # exact extrinsic known from URDF
+            imu_time_inte: 0.005         # 1 / 200 Hz
+            satu_acc: 50.0
+            satu_gyro: 35.0
+            acc_norm: 9.81               # gz IMU outputs m/s^2 (gravity included)
+            lidar_meas_cov: 0.01
+            acc_cov_output: 500.0
+            gyr_cov_output: 1000.0
+            b_acc_cov: 0.0001
+            b_gyr_cov: 0.0001
+            imu_meas_acc_cov: 0.1
+            imu_meas_omg_cov: 0.1
+            gyr_cov_input: 0.01
+            acc_cov_input: 0.1
+            plane_thr: 0.1
+            match_s: 81.0
+            fov_degree: 180.0
+            det_range: 100.0
+            gravity_align: true
+            gravity: [0.0, 0.0, -9.81]
+            gravity_init: [0.0, 0.0, -9.81]
+            # Lidar pose in IMU frame (extrinsics.yaml, both on cabin_body):
+            #   lidar (1.00, 0, 1.60) rpy (0, 0.1745, 0); imu (0, 0, 1.44) rpy 0
+            #   -> T = (1.00, 0, 0.16), R = RotY(0.1745)  [p_imu = R p_lidar + T]
+            extrinsic_T: [1.0, 0.0, 0.16]
+            extrinsic_R: [0.98481347, 0.0, 0.17361575,
+                          0.0, 1.0, 0.0,
+                          -0.17361575, 0.0, 0.98481347]
+
+        odometry:
+            publish_odometry_without_downsample: false
+
+        publish:
+            path_en: true
+            scan_publish_en: true        # /cloud_registered for RViz + map builder later
+            scan_bodyframe_pub_en: false
+
+        pcd_save:
+            pcd_save_en: false
+            interval: -1

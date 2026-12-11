@@ -1,0 +1,137 @@
+{
+  "schema": "autohar.shadow_closed_loop_sim.v1",
+  "base_root": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping",
+  "base_config": "/home/router/Data/ws_AutoHar_v2.0/data/shadow_sim/config/hypothesis/antenna_right_20261030/run.json",
+  "saved_run": "/home/router/Data/semantic_mapping_video_20261027T124205Z/results/full_37min",
+  "tick_hz": 10.0,
+  "mode_note": "Shadow mode: the recorded vehicle keeps its recorded motion; planner and controller re-anchor to the actual pose every tick. Virtual commands are visualised and logged, never sent.",
+  "mission": {
+    "crop_side": 1,
+    "crop_side_note": "+1 = uncut rice on the left of the boundary (counter-clockwise perimeter, turn left at corners); -1 mirrors it",
+    "allow_opposite_side": false,
+    "header_feedback": "not recorded; executed sweep assumes the header was working while moving forward"
+  },
+  "timing": {
+    "pose_extrapolation_max_s": 1.0,
+    "map_stale_s": 2.5,
+    "camera_stale_s": 1.0,
+    "map_latency_model": "available = max(image receipt, bracketing pose emitted, cloud receipt) + measured segmentation ms + measured map ms"
+  },
+  "planning": {
+    "overlap_m": 0.2,
+    "turn_radii_m": [
+      4.0,
+      5.0
+    ],
+    "edge_gate_initial_m": 3.0,
+    "edge_gate_tracked_m": 1.0,
+    "edge_min_rows": 6,
+    "edge_min_span_m": 2.5,
+    "edge_max_slope_deg": 30,
+    "edge_memory_s": 30.0,
+    "edge_memory_finish_s": 12.0,
+    "edge_blend_min_m": 5.0,
+    "edge_blend_per_m": 4.0,
+    "edge_blend_urgent_m": 5.0,
+    "row_end_slow_m": 10.0,
+    "row_end_trigger_m": 0.3,
+    "row_end_overrun_m": 0.3,
+    "block_margin_m": 0.3,
+    "corner_entry_backoff_m": [
+      0.0,
+      2.0,
+      4.0
+    ],
+    "corner_cut_lead_m": 0.5,
+    "follow_after_entry_m": 8.0,
+    "seek_radius_m": 40.0,
+    "seek_targets": 3,
+    "rs_per_target": 14,
+    "rs_evaluate": 60,
+    "replan_min_interval_s": 1.0,
+    "deviation_replan_m": 2.0,
+    "deviation_replan_deg": 35,
+    "exit_heading_deg": 20,
+    "exit_lateral_m": 1.2,
+    "guard_distance_m": 5.0,
+    "guard_release_s": 1.0,
+    "row_end_latch_deg": 30,
+    "unknown_body_reject": 0.35,
+    "weights": {
+      "length": 1.0,
+      "reverse": 0.5,
+      "gear_change": 5.0,
+      "crush": 25.0,
+      "unknown": 6.0,
+      "raised_header_rice": 2.0,
+      "harvest": 0.5
+    },
+    "map_regularization": {
+      "enabled": true,
+      "period_s": 1.0,
+      "window_half_m": 48.0,
+      "commit_half_m": 40.0,
+      "params": {},
+      "note": "Derived continuous layer; raw observations unchanged; cells observed or swept after the last run fall back to raw"
+    },
+    "boundary": {
+      "clearance_m": null,
+      "window_half_m": 60.0,
+      "rebuild_move_m": 5.0,
+      "escape_relax_m": 6.0,
+      "shift_max_m": 1.5,
+      "shift_step_m": 0.1,
+      "shift_ramp_before_m": 4.0,
+      "shift_ramp_after_m": 2.0,
+      "stop_margin_m": 0.5,
+      "note": "Impassable cells are the map boundary (hard). Keep-out = impassable cells + clearance; clearance null = vehicle boundary_margin_m + lateral_error_target_m (measured sheet: 0.1 + 0.1 m). Every planned footprint (body, body-header link, header) must stay out; outside the checked window counts as impassable. Escape (recorded footprint already in the keep-out): for escape_relax_m the band is waived and the footprint points inside impassable cells may not exceed the present count (+5%, min 2; 0 if none now).",
+      "escape_tolerance": 0.05
+    },
+    "map": {
+      "cleared_tall_blocked_m": 1.4,
+      "note": "LiDAR free-space carving deactivates canopy cells although the ground class is unchanged: keep the last label (stale) until re-observed; a carved impassable label higher than this above the vehicle ground was a moving object and becomes unknown. Native pending disagreements keep the native winner; only a timed-out disagreement is a conflict."
+    }
+  },
+  "control": {
+    "v_harvest": 0.8,
+    "v_harvest_low_conf": 0.55,
+    "v_turn_cut": 0.5,
+    "v_reverse": 0.5,
+    "v_transit": 0.9,
+    "accel": 0.35,
+    "decel": 0.45,
+    "alpha_max": 0.6,
+    "lookahead_base": 2.5,
+    "lookahead_gain": 2.0,
+    "lookahead_min": 3.0,
+    "lookahead_max": 6.0,
+    "lookahead_reverse": 2.5,
+    "segment_switch_m": 0.3,
+    "stop_speed_mps": 0.08,
+    "stop_confirm_s": 0.6,
+    "max_heading_err_deg": 60,
+    "kinematic_note": "Ideal differential tracks: vL = v - b*omega/2, vR = v + b*omega/2, b = measured track gauge (vehicle_geometry.planning.geometric_track_gauge_m); |omega| <= |v|/R_min (no pivot)."
+  },
+  "c8_preview": {
+    "note": "Dry-run mirror of src/pkg_harvester_c8_control protocol.hpp map_tracks()/encode(); example speed map, calibration_confirmed=false; measured gauge 1.3 m used here, the package config still reads 2.18 m",
+    "linear_deadband": 0.01,
+    "angular_deadband": 0.01,
+    "reverse_steering_sign": -1,
+    "forward_speeds": [
+      0.0,
+      1.0
+    ],
+    "forward_requests": [
+      0.0,
+      1000.0
+    ],
+    "reverse_speeds": [
+      0.0,
+      1.0
+    ],
+    "reverse_requests": [
+      0.0,
+      1000.0
+    ]
+  }
+}

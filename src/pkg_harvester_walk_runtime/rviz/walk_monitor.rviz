@@ -1,0 +1,138 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid 5 m
+      Enabled: true
+      Reference Frame: <Fixed Frame>
+      Cell Size: 5
+      Plane Cell Count: 60
+      Alpha: 0.25
+      Color: 160; 160; 164
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Semantic map
+      Enabled: true
+      Topic:
+        Depth: 2
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /semantic_mapping/map
+      Position Transformer: XYZ
+      Color Transformer: RGB8
+      Style: Flat Squares
+      Size (m): 0.25
+      Alpha: 1
+      Decay Time: 0
+      Use Fixed Frame: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Map deltas by class (simulation)
+      Enabled: false
+      Topic:
+        Depth: 10
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /semantic_mapping/delta
+      Position Transformer: XYZ
+      Color Transformer: Intensity
+      Channel Name: semantic
+      Use rainbow: true
+      Autocompute Intensity Bounds: false
+      Min Intensity: 0
+      Max Intensity: 3
+      Style: Flat Squares
+      Size (m): 0.25
+      Alpha: 0.6
+      Decay Time: 3600
+      Use Fixed Frame: true
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Harvested (executed passage)
+      Enabled: true
+      Topic:
+        Depth: 1
+        Durability Policy: Transient Local
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /walk/harvested_map
+      Position Transformer: XYZ
+      Color Transformer: FlatColor
+      Color: 230; 190; 40
+      Style: Flat Squares
+      Size (m): 0.25
+      Alpha: 0.45
+      Decay Time: 0
+      Use Fixed Frame: true
+    - Class: rviz_default_plugins/Marker
+      Name: Driven trail
+      Enabled: true
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /walk/viz/trail
+    - Class: rviz_default_plugins/MarkerArray
+      Name: Vehicle, plan, corners, status
+      Enabled: true
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /walk/viz/markers
+    - Class: rviz_default_plugins/Image
+      Name: Camera (raw Bayer, grey)
+      Enabled: true
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /camera/image_raw
+      Normalize Range: true
+    - Class: rviz_default_plugins/Image
+      Name: Segmentation overlay (only if published)
+      Enabled: false
+      Topic:
+        Depth: 1
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /segformer/overlay
+      Normalize Range: true
+  Enabled: true
+  Global Options:
+    Background Color: 32; 36; 42
+    Fixed Frame: walk_map
+    Frame Rate: 10
+  Name: root
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Value: true
+  Views:
+    Current:
+      Class: rviz_default_plugins/TopDownOrtho
+      Name: Current View
+      Near Clip Distance: 0.01
+      Angle: 0
+      Scale: 9
+      Target Frame: walk_vehicle
+      Value: TopDownOrtho (rviz_default_plugins)
+      X: 0
+      Y: 0
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 950
+  Hide Left Dock: false
+  Hide Right Dock: false
+  Width: 1500

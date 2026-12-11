@@ -1,0 +1,227 @@
+{
+  "title": "AutoHar 四类田间语义分割训练方案",
+  "revision": 2,
+  "task": "dense_four_class_semantic_segmentation",
+  "split_lock": "split_lock.json",
+  "labels": {
+    "0": "未收割作物",
+    "1": "道路",
+    "2": "已收区",
+    "3": "不可通行区",
+    "255": "忽略"
+  },
+  "data": {
+    "manifest": {
+      "train": "train.jsonl",
+      "validation": "validation.jsonl",
+      "test": "test.jsonl"
+    },
+    "sample_root": "../../../../../field_boundary_fusion_R2_20261127",
+    "working_cache_root": "../cache_416x320",
+    "manifest_paths": {
+      "frame_dir": "Relative to sample_root. The original image is image.png and the original area label is semantic.png.",
+      "cache_file": "Relative to working_cache_root. Load sem as the four-class area target. Do not pass labels or label-derived inputs to the model."
+    },
+    "width": 416,
+    "height": 320,
+    "source_size_wh": [
+      1624,
+      1240
+    ],
+    "resize": "Keep aspect ratio, 416 by 318 content on a 416 by 320 canvas. Area interpolation for RGB, nearest-exact for IDs, ignore 255 in padding.",
+    "split_unit": "Whole work area. Every recording, source frame family and its available history belongs to one split."
+  },
+  "design": {
+    "first_run": "rgb",
+    "main_comparison": [
+      "rgb",
+      "lidar_projected",
+      "early",
+      "spatial",
+      "two_frame",
+      "pose_temporal"
+    ],
+    "variants": [
+      {
+        "id": "rgb",
+        "name": "单帧 RGB",
+        "input": "Current RGB",
+        "fusion": "none"
+      },
+      {
+        "id": "lidar_projected",
+        "name": "单帧点云投影",
+        "input": "Current LiDAR projected by the common calibration into the same canvas, with no RGB, pixel labels, previous images or image-derived tracks as network inputs.",
+        "fusion": "none",
+        "raster": {
+          "returns": "All R2-visible returns. Transform native UV with the same content scaling and padding. Round to nearest canvas pixel; collisions keep smallest positive optical depth, then lowest source_index.",
+          "channels": [
+            "clamp(depth_m / 50, 0, 1)",
+            "(clamp(lidar_z_m, -5, 5) + 5) / 10",
+            "clamp(log1p(max(intensity, 0)) / log(257), 0, 1)"
+          ],
+          "empty": [
+            0,
+            0,
+            0
+          ],
+          "validity": "Measured optical depth is positive. Use float inputs to preserve this distinction. Normalize the three channels with the same affine channel constants as the encoder's RGB input."
+        }
+      },
+      {
+        "id": "early",
+        "name": "RGB 与点云早期融合",
+        "input": "Current RGB plus measured returns",
+        "fusion": "Sample RGB at each projected return, concatenate with geometry, intensity, same-scan range/height/intensity differences and their validity flags, then use a point MLP. Masked mean of measured local point features enters the stride-16 image feature. Empty patches retain image features."
+      },
+      {
+        "id": "spatial",
+        "name": "早期融合加局部交叉注意力",
+        "input": "Same inputs as early",
+        "fusion": "Replace local averaging with bidirectional, 4-head point–patch attention at stride 16. Up to 4 neighboring patches per return and 16 measured returns per patch. Same four image scales supply the context in every dense head."
+      },
+      {
+        "id": "two_frame",
+        "name": "双帧融合对照",
+        "input": "spatial plus the same preceding raw RGB image used by pose_temporal",
+        "fusion": "Shared image encoder. Fuse preceding features at identical pixel-grid coordinates with the same learned gate and temporal projection architecture as pose_temporal. Confidence input is the content/available-history bit on valid frames. No per-cell navigation warp, optical-flow or pose-residual confidence. Uses the same frame-level temporal-availability mask as pose_temporal."
+      },
+      {
+        "id": "pose_temporal",
+        "name": "GNSS/IMU 位姿引导的双帧融合",
+        "input": "spatial plus preceding RGB and measured relative motion",
+        "fusion": "At stride 16 sample preceding features at pose-reprojected locations. Gate by visibility, track agreement and a learned reliability gate. At cells without evidence use current features. Only the current image receives supervision."
+      }
+    ],
+    "temporal_missing": "Keep the same rows in every variant. Set temporal contribution to zero for unusable histories, as indicated by temporal_usable. Do not replace a missing previous frame with a frame from another sequence.",
+    "motion_scope": "The same R2 camera–LiDAR extrinsics and the release's available scan-time motion compensation are shared by LiDAR branches. Pose_temporal versus two_frame measures the added joint effect of between-frame pose reprojection and confidence gating. No absolute field coordinates enter the network.",
+    "comparisons": [
+      [
+        "early",
+        "rgb"
+      ],
+      [
+        "early",
+        "lidar_projected"
+      ],
+      [
+        "spatial",
+        "early"
+      ],
+      [
+        "two_frame",
+        "spatial"
+      ],
+      [
+        "pose_temporal",
+        "two_frame"
+      ]
+    ]
+  },
+  "network": {
+    "encoder": "SegFormer MiT-B0",
+    "decoder": "The common R2 multi-scale image decoder projects the four image scales to 48 channels each and aggregates at stride 4. Use only a four-logit semantic output, upsample logits bilinearly to the working canvas.",
+    "checkpoint": "nvidia/segformer-b0-finetuned-ade-512-512",
+    "initialization": "Initialize the image encoder from the checked public ADE20K checkpoint. Initialize the common decoder identically for a paired seed and initialize additional modules separately so their existence does not change common weights. Train all parameters from epoch 1.",
+    "checkpoint_sha256": "6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9",
+    "weight_file": "../../../../../ws_AutoHar_v2.0/data_o/models/segformer-b0-ade20k/model.safetensors",
+    "input_normalization_rgb_mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "input_normalization_rgb_std": [
+      0.229,
+      0.224,
+      0.225
+    ],
+    "input_description": "Sparse inputs in early/spatial/two_frame/pose_temporal match R2 cache features and geometry. Neither weak point labels nor semantic or boundary masks may be input features.",
+    "reference": "https://proceedings.neurips.cc/paper/2021/hash/64f1f27bf1b4ec22924fd0acb550c235-Abstract.html"
+  },
+  "training": {
+    "epochs": 80,
+    "batch_size": 8,
+    "drop_last": false,
+    "updates_per_epoch": 167,
+    "successful_updates_per_run": 13360,
+    "last_batch_size": 5,
+    "seeds": [
+      2411,
+      7351,
+      9817
+    ],
+    "sampler": "One independently shuffled permutation of all training frames per epoch, without replacement. Use the identical order and per-sample augmentation draws within each paired seed across methods.",
+    "optimizer": "AdamW",
+    "encoder_peak_lr": 4e-05,
+    "decoder_and_fusion_peak_lr": 0.0003,
+    "weight_decay": 0.01,
+    "betas": [
+      0.9,
+      0.999
+    ],
+    "eps": 1e-08,
+    "gradient_clip_l2": 2,
+    "schedule": {
+      "warmup_updates": 167,
+      "warmup": "linear from zero to the peak by successful update 167",
+      "after_warmup": "cosine on successful updates 167..13360 to 0.1 of peak at update 13360"
+    },
+    "precision": "CUDA mixed FP16, FP32 loss/accumulation. An overflow-skipped optimizer step does not count as an update; retry that batch before advancing.",
+    "early_stop": false,
+    "augmentation": {
+      "train_only": true,
+      "probability": 0.5,
+      "contrast_range": [
+        0.85,
+        1.15
+      ],
+      "brightness_offset_range": [
+        -0.08,
+        0.08
+      ],
+      "transform": "With probability 0.5, draw a uniform contrast a and offset b, then clip(a*(rgb-0.5)+0.5+b,0,1) on values in [0,1]. Apply the same draw to current/previous RGB and the sampled per-return RGB (if present); preserve padding and validity. Geometry coordinates and LiDAR measurements stay in the calibrated frame.",
+      "geometric_transform": "none"
+    },
+    "run_order": "Seed 2411 first across the six prespecified methods, then repeat for 7351 and 9817. First job: rgb with seed 2411.",
+    "logging": "Record each successful batch update and the training and complete-validation metrics after each epoch."
+  },
+  "objective": {
+    "name": "single_weighted_pixel_cross_entropy",
+    "target": "Original four-area semantic mask, ignore_index=255; no boundary or auxiliary point losses.",
+    "class_ids": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "weights_recipe": "w[c]=(1/sqrt(n[c]))/mean_k(1/sqrt(n[k])), with n measured on only the valid training pixels at the working resolution, before augmentation.",
+    "reduction": "Sum of weighted per-pixel negative log likelihood divided by the sum of valid pixel weights in each optimization batch. Validation loss pools numerator and denominator over the whole split.",
+    "training_pixels_by_class": [
+      36448740,
+      7509340,
+      94835722,
+      12173651
+    ],
+    "class_weights": [
+      0.7202772806324286,
+      1.586865403936306,
+      0.44653447926164047,
+      1.246322836169625
+    ]
+  },
+  "evaluation": {
+    "primary": "Mean class IoU on pooled four-class pixel confusion for the full split at the 416x320 working resolution.",
+    "ignore": 255,
+    "prediction": "Bilinear logits at the working resolution, align_corners=false, then argmax; ignore unsupported/padding pixels. If the union for a class is zero, record NA, state the denominator and omit that class from the mean.",
+    "checkpoint_selection": "Every full epoch (1..80) evaluate all 370 southern validation frames. Select largest unrounded mIoU for each variant/seed, ties choose earliest epoch. Save both selected and epoch-80 weights; the selected checkpoint is primary.",
+    "final_test": "After locking every method, seed and chosen epoch, perform one evaluation round on the same 160 northern frames for all 18 selected checkpoints. No test-driven selection, tuning or choice of best seed.",
+    "report": [
+      "epoch, successful update count and learning rates",
+      "train and validation loss; validation four individual IoUs and mIoU every epoch",
+      "selected epoch, four class IoUs, mIoU, per-session confusion and class support",
+      "per-variant arithmetic mean and sample standard deviation across the three seeds; differences between methods paired by seed"
+    ],
+    "south_36": "Fixed AI-traced subset of validation. Descriptive boundary analysis only, no extra source images, optimization target or model-selection criterion."
+  },
+  "split_lock_sha256": "c543c2dc30b1d78404886089f0488f2959f90f743e3ad44471e4d664904b8c87"
+}

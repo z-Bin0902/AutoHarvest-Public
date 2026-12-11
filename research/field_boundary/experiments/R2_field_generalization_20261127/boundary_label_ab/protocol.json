@@ -1,0 +1,16 @@
+{
+  "comparison": "fresh_old_labels_vs_source_restored; same RGB architecture, input, semantic targets, samples, initialization and update budget within seed",
+  "seeds": [
+    2411,
+    7351,
+    9817
+  ],
+  "old_protocol_sha256": "6d925f3814a33b45945d9b6645a279ddab10d95935749b80bb853422897a6fe3",
+  "cohorts_sha256": "b87a0f48a379830d3d6302c350a37236064404fde6f1f0fbb18e890915f9fbe2",
+  "recovery_manifest_sha256": "fe9dcfaca53dfce95cc23ce13ea657e8d63379969d7951866697f9d3f83cadd1",
+  "locked_southern_panel_sha256": "46943b8f6a0ac5e3952b5610b654932f79704070d2772dc0d4eec2d5ca4bd9a6",
+  "crop_eval": "Primary BF1 at Euclidean 2 working pixels, threshold 0.5, class-specific visually assessed broad fixed grid cells. Sum per-class matched/predicted/reference counts, then average across three paired seeds. Unknown excluded. Whole-area legacy scores are not comparable to this panel.",
+  "reference": "Independent RGB-only visual polylines; record reviewer provenance and any human signoff separately. Restrict to previously fixed southern frames. Native RGB coordinate equivalents preserved.",
+  "release": "fixed final step, batch 8, 336 frozen encoder updates, 168 end-to-end updates, no search or tuning, northern holdout unopened",
+  "driver_sha256": "a94f9391c6ab97bfbd0b28072106b964ccb0c0700cfb4d5d7ee306223b68e8be"
+}

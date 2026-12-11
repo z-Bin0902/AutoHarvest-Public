@@ -1,0 +1,17 @@
+# Autonomous travel on the field C8 with the measured speed map (2026-11-03): request 450 = 0.5 m/s, linear
+# through zero, capped at 0.6 m/s (request 540). The machine must not exceed 0.6 m/s; the planner and the
+# plugin both enforce it. The site copy data/c8/c8_calibrated.yaml sets the approval to true.
+can_interface: can0
+operator_approved_measured_autonomy: false
+calibration_confirmed: false
+feedback_check_seconds: 5.0
+linear_deadband: 0.01
+angular_deadband: 0.01
+command_timeout: 0.25
+feedback_timeout: 0.5
+# Keep the site's reverse steering convention pending measurement.
+reverse_steering_sign: -1
+forward_speeds: [0.0, 0.6]
+forward_requests: [0.0, 540.0]
+reverse_speeds: [0.0, 0.6]
+reverse_requests: [0.0, 540.0]

@@ -1,0 +1,119 @@
+# Point-LIO real-hardware baseline: Robin W1G 10 Hz + HI14 USB IMU.
+# LiDAR header.stamp and each point.timestamp are Jetson realtime seconds.
+# The IMU uses software device-time reconstruction; no PPS/absolute-UTC claim.
+# The operator accepts the measured +3 ms LiDAR-IMU lag for the current USB
+# wiring. The rotation and vertical translation below are measured installation
+# initial values, not a completed LiDAR-IMU extrinsic calibration.
+/**:
+  ros__parameters:
+    use_imu_as_input: true
+    prop_at_freq_of_imu: true
+    check_satu: true
+    init_map_size: 100
+    point_filter_num: 3
+    space_down_sample: true
+    filter_size_surf: 0.5
+    filter_size_map: 0.5
+    # Must exceed 2 * MOV_THRESHOLD(1.5) * det_range(100 m).
+    cube_side_length: 400.0
+    runtime_pos_log_enable: false
+    odom_only: false
+    odom_header_frame_id: "lio_odom"
+    odom_child_frame_id: "lio_body"
+
+    common:
+      lid_topic: "/iv_points"
+      imu_topic: "/imu/data"
+      con_frame: false
+      con_frame_num: 1
+      cut_frame: false
+      cut_frame_time_interval: 0.1
+      # corrected_imu_stamp = raw_imu_stamp - time_lag_imu_to_lidar.
+      # Positive means the raw IMU timeline is later than the corresponding
+      # LiDAR timeline. Current-wiring operator-accepted value: +3 ms.
+      time_lag_imu_to_lidar: 0.003
+      # Independent source-integrity gate for the 500 Hz IMU. A corrected
+      # adjacent-stamp delta above 3 ms latches Point-LIO stopped; it is not
+      # the +3 ms fixed timeline offset above.
+      max_imu_gap_s: 0.003
+      # Source-timeline coverage gate: after one executor retry, latch a fatal
+      # fault only when the latest LiDAR stamp is still over 250 ms ahead of
+      # the latest corrected IMU stamp. This is not callback wall-clock age.
+      imu_stale_timeout_s: 0.25
+
+    preprocess:
+      lidar_type: 6                    # ROBIN_W1G: timestamp + scan_id
+      scan_line: 194
+      scan_rate: 10
+      timestamp_unit: 0                # absolute point timestamp is float64 s
+      blind: 0.5
+
+    mapping:
+      imu_en: true
+      start_in_aggressive_motion: false
+      # Static scenes cannot observe a full online extrinsic calibration.
+      # Lock the measured baseline here; dynamic calibration is a later gate.
+      extrinsic_est_en: false
+      imu_time_inte: 0.002              # observed HI83 cadence: 500 Hz
+      satu_acc: 117.72                  # ±12 g, m/s^2
+      satu_gyro: 34.906585              # ±2000 deg/s, rad/s
+      acc_norm: 9.81
+      lidar_meas_cov: 0.1
+      acc_cov_input: 0.1
+      gyr_cov_input: 0.1
+      vel_cov: 20.0
+      gyr_cov_output: 0.1
+      acc_cov_output: 0.1
+      b_acc_cov: 0.0001
+      b_gyr_cov: 0.0001
+      imu_meas_acc_cov: 0.1
+      imu_meas_omg_cov: 0.1
+      plane_thr: 0.05
+      match_s: 81.0
+      fov_degree: 120.0
+      det_range: 100.0
+      gravity_align: true
+      gravity: [0.0, 0.0, -9.81]
+      gravity_init: [0.0, 0.0, -9.81]
+      # Point-LIO convention: p_IMU = R_LI * p_LiDAR + T_LI.
+      # The W1G ROS driver runs coordinate_mode=3:
+      # x_out=z_native, y_out=-y_native, z_out=x_native. Combined with the
+      # measured mechanical axes, /iv_points is already aligned with IMU XYZ;
+      # applying the native-axis permutation again would be a double rotation.
+      # The IMU origin is about 10 mm above the LiDAR origin, hence the
+      # LiDAR origin has z=-0.010 m in IMU coordinates.  The approximately
+      # 15 mm horizontal axis separation has no measured sign yet, so it is
+      # deliberately not guessed; it must be measured during dynamic calibration.
+      extrinsic_T: [0.0, 0.0, -0.010]
+      extrinsic_R: [1.0, 0.0, 0.0,
+                    0.0, 1.0, 0.0,
+                    0.0, 0.0, 1.0]
+
+    odometry:
+      publish_odometry_without_downsample: false
+
+    publish:
+      path_en: true
+      scan_publish_en: true
+      scan_bodyframe_pub_en: true
+
+    pcd_save:
+      pcd_save_en: false
+      interval: -1
+
+# ============================================================================
+# 已验证的点云数据格式（2026-07-14）
+# ============================================================================
+# Topic: /iv_points
+# Type: sensor_msgs/msg/PointCloud2
+# Fields:
+#   - x, y, z (float32, datatype 7)           ✅ 坐标
+#   - timestamp (float64, datatype 8)         ✅ 每点时间戳（Point-LIO 必需）
+#   - intensity (float32, datatype 7)         ✅ 强度
+#   - scan_id (uint16, datatype 4)            ✅ 扫描线索引（Point-LIO 推荐）
+#   - scan_idx (uint16, datatype 4)           ✅ 扫描索引
+#   - flags, elongation, is_2nd_return        ✅ 其他字段
+# Point step: 48 bytes
+# Row step: 932256 bytes (19422 points per frame)
+# 驱动配置: ENABLE_XYZIT, PointXYZIT
+# ============================================================================

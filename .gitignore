@@ -1,0 +1,69 @@
+# ROS 2 colcon artifacts
+build/
+install/
+log/
+data/
+
+# Python
+__pycache__/
+.pytest_cache/
+pytest-cache-files-*/
+*.pyc
+*.egg-info/
+
+# Editor and local agent metadata
+.vscode/
+*.swp
+.claude/
+.codex/
+
+# Generated CAD viewer caches (hidden .glb next to STEP exports)
+**/.*.glb
+
+# LIO eval test data (CSV + PNG, generated per run)
+lio_eval_*.csv
+lio_eval_*.png
+
+# Temporary verification scripts
+_verify_*.py
+
+# Local Codex rollback snapshots. Keep only docs/archive/CODEX_BACKUPS.md
+# and the SHA-256 manifest tracked; raw copies remain local to the Jetson.
+archive/codex_backups/snapshots/
+archive/codex_backups/staging/
+archive/codex_backups/duplicates/
+
+# Quarantined accidental root artifacts. Their explanation lives in docs/;
+# payloads remain local and recoverable.
+archive/workspace_root_artifacts_*/artifacts/
+
+# Milestone C 诊断存档（历史记录）
+archive/milestone_c_diagnosis/
+
+# ROS bag 文件
+*.db3
+metadata.yaml
+
+# 临时测试脚本
+diagnostic_monitor.sh
+quick_test.sh
+ANALYSIS.txt
+
+# Private acquisitions, model weights and local build products
+*.bag
+*.db3
+*.mcap
+*.pcap
+*.pcapng
+*.pcd
+*.jsonl
+*.bin
+*.npy
+*.npz
+*.pt
+*.pth
+.env
+__pycache__/
+.pytest_cache/
+/datasets/
+/weights/

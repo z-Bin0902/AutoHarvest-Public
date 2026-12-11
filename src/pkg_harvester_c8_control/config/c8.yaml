@@ -1,0 +1,16 @@
+# Measured geometry comes from pkg_harvester_description/config/tracked_measured.json (gauge 1.68 m).
+# These maps are examples for preview/tests, NOT measured physical calibration.
+can_interface: can0  # Jetson CAN0 connected to C8 CAN2, classic CAN, 250000 bit/s.
+# Before field calibration use walk.launch.py mode:=feedback (physical receive only).
+feedback_check_seconds: 5.0
+calibration_confirmed: false
+linear_deadband: 0.01
+angular_deadband: 0.01
+command_timeout: 0.25
+feedback_timeout: 0.5
+# Confirm yaw sign while reversing on the actual machine before enabling physical output.
+reverse_steering_sign: -1
+forward_speeds: [0.0, 2.5]
+forward_requests: [0.0, 1000.0]
+reverse_speeds: [0.0, 2.5]
+reverse_requests: [0.0, 1000.0]

@@ -1,0 +1,20 @@
+# Experimental geometry selection. Load AFTER the sensor configuration.
+# These settings do not change LiDAR/IMU timestamps or extrinsics.
+/**:
+  ros__parameters:
+    feature_selection:
+      enabled: true
+      voxel_m: 0.5
+      min_frames: 2
+      max_age_frames: 5
+      normal_angle_deg: 25.0
+      max_surface_variation: 0.03
+      min_tangent_ratio: 0.05
+      max_residual_m: 0.15
+      huber_delta_m: 0.05
+    degeneracy:
+      enabled: true
+      eigen_ratio: 0.01
+      rotation_scale_m: 5.0
+      min_matches: 30
+      csv_path: ""

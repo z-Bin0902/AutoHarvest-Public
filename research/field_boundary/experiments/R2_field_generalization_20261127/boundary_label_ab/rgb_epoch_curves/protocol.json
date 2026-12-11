@@ -1,0 +1,39 @@
+{
+  "seed": 2411,
+  "epochs": 40,
+  "batch_size": 8,
+  "train_frames": 1333,
+  "steps_per_epoch": 167,
+  "validation_frames": 36,
+  "inputs": "Single-frame RGB, 416x320, same four-region and three-boundary heads as the pilot.",
+  "initialization": "Fresh copy of the public ADE20K SegFormer-B0 encoder and the same randomly initialized decoder for both arms. Entire network trained from epoch 1.",
+  "optimizer": {
+    "name": "AdamW",
+    "head_lr": 0.0003,
+    "encoder_lr": 4e-05,
+    "weight_decay": 0.01,
+    "clip": 2.0,
+    "mixed_precision": "CUDA FP16 with loss scaling",
+    "augmentation": "none, as in paired pilot",
+    "schedule": "One-epoch linear LR ramp, then cosine decay to one tenth of base LR by update 6680."
+  },
+  "sampling": "Every one of 1333 training images exactly once per epoch, including final batch of five; identical shuffle and dropout seed for both arms.",
+  "arms": "Only training boundary targets differ. Image/semantic arrays shared in memory. Old targets from read-only cache, restored targets from checked working masks.",
+  "validation": "36 previously locked southern RGB frames. Common archived semantic labels and AI-reviewed class-specific boundary regions, including confirmed negatives. North never loaded.",
+  "validation_loss": "Same semantic plus 0.7 boundary objective. Semantic and independent boundary supports pooled over all 36 for validation. Training loss is a sample-weighted mean of optimization batch losses.",
+  "metrics": "Classwise pixel precision/recall/BF1 with fixed threshold .5, Euclidean tolerance 2 working pixels, and semantic mean IoU.",
+  "primary": "Fixed epoch 40; no early stopping or threshold sweep. Best validation checkpoint additionally saved by greatest mean of the three BF1 values, earliest on tie, among epochs 1–40.",
+  "validation_reference": "29d889f2edef92e82b5fa98e4f95ddcb408ee4a2a1f60b6d3654f834d13ca0a8",
+  "validation_panel": "46943b8f6a0ac5e3952b5610b654932f79704070d2772dc0d4eec2d5ca4bd9a6",
+  "cohorts": "b87a0f48a379830d3d6302c350a37236064404fde6f1f0fbb18e890915f9fbe2",
+  "restored_mask_manifest": "fe9dcfaca53dfce95cc23ce13ea657e8d63379969d7951866697f9d3f83cadd1",
+  "source_weights": "6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9",
+  "original_training_modules": {
+    "run_experiment.py": "59d1ea377e2e234785d2f319ed5d965cf5dfe652170f2b6a242896d2233b5dc6",
+    "paper_model.py": "e88ff2b8f1e0c12b4f5136ccbe3873f48588d1a2f7ec9b0fceb0133457c47ced",
+    "metrics.py": "c0f5e419039562c626a42b1e30e7b7abcc194631e31626c89ecb2090b44bee77",
+    "prepare_cache.py": "d6b11970b9c25dd2826e7a95f483baca1e2f7766660f5114f73d4eb9663ee3b8"
+  },
+  "driver_sha256": "82eeed3383970dc8c0c614f9e6da3fe4eae023727e82e737d3bed8628cc9b232",
+  "validation_code_sha256": "8357a2a72cdb652a80bfd1409193dbe4924393a88dbb680e367f39b949373353"
+}

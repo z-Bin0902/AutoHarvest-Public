@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>影子模式闭环仿真</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1321;--panel:#142136;--line:#2a3d54;--text:#edf3fa;--muted:#a3b5ca;--cyan:#61dfec;--amber:#ffc575}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,"PingFang SC","Noto Sans CJK SC",sans-serif;margin:0}
+main{max-width:1500px;margin:auto;padding:22px 16px}header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+h1{font-size:26px;margin:0;letter-spacing:.02em}h2{font-size:17px;margin:0 0 10px}p{margin:6px 0}.muted{color:var(--muted);font-size:13px}
+a{color:var(--cyan)}button,select{color:var(--text);background:#263953;border:1px solid #3c536e;border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{background:#354c69}.primary{background:#116774;border-color:#248695}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+video{width:100%;display:block;border-radius:12px;background:#000;aspect-ratio:16/9}
+.controls{margin-top:12px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1}
+#time{font-variant-numeric:tabular-nums;min-width:120px}#seek{width:100%;accent-color:var(--cyan);margin:6px 0 2px}
+#timeline{width:100%;height:16px;display:block;border-radius:4px;cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.now{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}#nowState{font-size:20px;font-weight:650}#nowReason{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:14px;margin-top:14px}
+#events{max-height:420px;overflow:auto}#events table{width:100%;border-collapse:collapse;font-size:14px}#events td{padding:6px 8px;border-bottom:1px solid #263850;vertical-align:top}
+#events tr{cursor:pointer}#events tr:hover{background:#1b2c45}#events tr.cur{background:#21405a}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}.kv div:nth-child(odd){color:var(--muted)}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600}details p,details li{color:#c9d6e4;font-size:14px}
+canvas.spark{width:100%;height:110px;display:block;margin-top:6px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}h1{font-size:21px}}
+</style>
+<main>
+<header><div><h1>在线语义分割 → 建图 → 规划 → 控制 · 影子模式闭环仿真</h1>
+<p class="muted">20261008T051116Z 实采 37 分 25 秒原包 · 冻结 SegFormer-B0 · IMU＋GNSS ESKF · 实测双履带几何 · 10 Hz 规划/控制，命令只可视化、从不下发</p></div>
+<div class="row"><a href="shadow_sim.mp4" download>下载视频</a><a href="summary.json" download>汇总 JSON</a><a href="ticks.jsonl" download>逐拍日志</a></div></header>
+<video id="video" src="shadow_sim.mp4" preload="metadata" playsinline muted></video>
+<div class="card controls">
+ <div class="row"><button id="play" class="primary">播放</button><button id="prev">上一事件</button><button id="next">下一事件</button>
+ <span id="time">00:00 / 37:25</span><span class="grow"></span><label>倍速 <select id="rate"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>8</option></select></label></div>
+ <input id="seek" type="range" min="0" max="2244.6" step="0.1" value="0"><canvas id="timeline" width="2400" height="16"></canvas>
+ <div class="legend" id="legend"></div>
+ <div class="now"><span id="nowState">—</span><span id="nowReason"></span></div>
+</div>
+<div class="grid">
+ <section class="card"><h2>行为事件（≥ 2 s 的状态段，点击跳转）</h2><div id="events"></div></section>
+ <section class="card"><h2>全程统计</h2><div class="kv" id="stats"></div>
+  <p class="muted" style="margin-top:10px">命令速度（黄）与录包实际速度（白），全程</p><canvas class="spark" id="spark" width="1200" height="220"></canvas></section>
+</div>
+<details class="card"><summary>这个仿真做了什么、不能说明什么</summary>
+<ul>
+<li><b>数据流</b>：原包只读 → IMU＋GNSS ESKF（v4 质量门控）→ 每帧 TensorRT SegFormer-B0 分割 → LiDAR 逐点投影取概率 → 原生增量语义地图（5 Hz）→ 0.25 m 规划栅格 → 行为规划 → 双履带跟踪控制 → 虚拟命令与 C8 帧预览。</li>
+<li><b>在线约束</b>：按原接收时间每 0.1 s 决策一次，只用当时已经可用的数据：定位取已发出的最新位姿并按其时延外推；地图更新在“图像接收＋分割耗时、点云到齐、定位括号位姿发出”之后再加建图耗时才可见。</li>
+<li><b>影子模式</b>：画面与车辆运动来自原录包，车辆不会因虚拟命令改变；每拍都以实际位姿重新规划。命令与画面不一致是预期现象，图中同时给出两者的差值。</li>
+<li><b>规划规则</b>：水稻在左（逆时针外圈），割台右端压已收侧 0.20 m；行末减速割到头；转角用 Reeds–Shepp 候选（R=4/5 m，可含倒车，换向前必须停车确认），按实时地图评分（不可通行/未知拒绝、履带车身压稻罚分、按时序计入割台已割）；无可用边时前往最近未收边。</li>
+<li><b>割台延伸线</b>：青色实线表示实际割台左右端向前延伸，按本次运行的实测车辆参数与名义投影绘制<span id="cutterText"></span>。</li>
+<li><b>不可通行 = 地图边界（硬约束）</b>：不可通行格（含规整补齐的田埂）外扩安全距离（实测边界余量＋横向误差，0.20 m）形成禁入区，地图面板中深紫红色带即安全带；车体、车体与割台连接段、割台的完整外形在任何计划位置都不得进入，检查窗外一律按不可通行处理；沿边时先横向让位，让不开就在安全距离前停车并转入转角；寻边只在车辆所在、被不可通行区围成的田块内找目标；路径前方地图变化导致将进入安全带时立即停车（无延时）。录包车辆本身若已在安全带内，只允许驶离，不允许更靠近。</li>
+<li><b>未知格</b>：雷达射线擦过稻穗冠层会把语义点所在体素判为“空”，原先这些格被当成未知（车辆 30 m 内约 32%）；现在保留清除前的类别直到再次被观测，只有高于地面 1.4 m 的不可通行格（离开的拖拉机、车斗等）清除后才转为未知；原生地图仍有效、仅一帧不一致的格也不再标为冲突。</li>
+<li><b>地图规整</b>：在原始在线地图之上另建连续语义层（小斑块并入、邻域多数、田埂连续化、边界直线拟合、小空洞填补），原始观测不改；视频地图面板中降饱和的格子是推断结果。</li>
+<li><b>不能说明</b>：不是实车或动力学验证；投影为名义标定；录包没有割台/作业反馈，“执行扫掠”按前进时割台工作推断；三刀开割准备没有在这一在线版本实现；地图、规整推断与统计不是独立真值。</li>
+</ul></details>
+</main>
+<script src="sim_data.js"></script><script src="viewer.js"></script></html>

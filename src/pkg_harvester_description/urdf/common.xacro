@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- Shared material + helper definitions for the harvester URDF.
+     Included once by harvester.urdf.xacro before any geometry sub-file. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- Package name (used in all package:// mesh URIs) -->
+  <xacro:property name="pkg" value="pkg_harvester_description"/>
+
+  <!-- Materials -->
+  <material name="harvester_gray">
+    <color rgba="0.753 0.753 0.753 1.0"/>
+  </material>
+  <material name="harvester_white">
+    <color rgba="1.0 1.0 1.0 1.0"/>
+  </material>
+
+  <!-- A minimal inertial block used for the virtual base_link.
+       Kept non-zero so Gazebo does not reject the link. -->
+  <xacro:macro name="virtual_inertial">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.001"/>
+      <inertia ixx="1e-6" ixy="0" ixz="0" iyy="1e-6" iyz="0" izz="1e-6"/>
+    </inertial>
+  </xacro:macro>
+
+</robot>

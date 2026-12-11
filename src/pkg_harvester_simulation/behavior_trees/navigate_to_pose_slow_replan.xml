@@ -1,0 +1,43 @@
+<!--
+  navigate_to_pose for a car-like (rear-steer Ackermann) harvester.
+  Two changes vs the stock Humble navigate_to_pose_w_replanning_and_recovery.xml:
+
+  1. RateController hz 1.0 -> 0.25 (replan every 4 s, not every second).
+     Near a Reeds-Shepp cusp the optimal path topology flips with centimetre
+     pose changes; replanning at 1 Hz feeds the controller alternately
+     forward/reverse paths and the vehicle shuttles back and forth forever.
+     A new goal still plans immediately (goal preemption restarts the tree).
+
+  2. Recovery RoundRobin: Spin removed (a car-like robot cannot rotate in
+     place); BackUp lengthened to 2.0 m @ 0.3 m/s so it actually creates
+     space for a 5.5 m turning-radius vehicle.
+-->
+<root main_tree_to_execute="MainTree">
+  <BehaviorTree ID="MainTree">
+    <RecoveryNode number_of_retries="6" name="NavigateRecovery">
+      <PipelineSequence name="NavigateWithReplanning">
+        <RateController hz="0.25">
+          <RecoveryNode number_of_retries="1" name="ComputePathToPose">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </RecoveryNode>
+        </RateController>
+        <RecoveryNode number_of_retries="1" name="FollowPath">
+          <FollowPath path="{path}" controller_id="FollowPath"/>
+          <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
+        </RecoveryNode>
+      </PipelineSequence>
+      <ReactiveFallback name="RecoveryFallback">
+        <GoalUpdated/>
+        <RoundRobin name="RecoveryActions">
+          <Sequence name="ClearingActions">
+            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
+            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
+          </Sequence>
+          <Wait wait_duration="5"/>
+          <BackUp backup_dist="2.0" backup_speed="0.3"/>
+        </RoundRobin>
+      </ReactiveFallback>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

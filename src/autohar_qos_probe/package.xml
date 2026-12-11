@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd"
+  schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>autohar_qos_probe</name>
+  <version>0.1.0</version>
+  <description>One-shot fail-closed ROS 2 endpoint QoS contract probe.</description>
+  <maintainer email="z-Bin0902@users.noreply.github.com">zbin</maintainer>
+  <license>MIT</license>
+
+  <buildtool_depend>ament_python</buildtool_depend>
+
+  <depend>rclpy</depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

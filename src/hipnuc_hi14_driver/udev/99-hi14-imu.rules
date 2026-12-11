@@ -1,0 +1,17 @@
+# HI14R2-URT-100 经 USB-TTL 适配器接入 → 固定命名 /dev/imu_hi14
+# 本机实测适配器 = CP210x (lsusb: 10c4:ea60, Silicon Labs CP210x UART Bridge, 2026-07-17)
+# 安装：sudo cp 99-hi14-imu.rules /etc/udev/rules.d/
+#       sudo udevadm control --reload-rules && sudo udevadm trigger （然后重插）
+
+# CP210x (10c4:ea60) —— 当前使用的适配器
+SUBSYSTEM=="tty", ATTRS{idVendor}=="10c4", ATTRS{idProduct}=="ea60", SYMLINK+="imu_hi14", MODE="0666"
+
+# FT232 (0403:6001) —— 备用
+#SUBSYSTEM=="tty", ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6001", SYMLINK+="imu_hi14", MODE="0666"
+
+# CH340 (1a86:7523) —— 备用
+#SUBSYSTEM=="tty", ATTRS{idVendor}=="1a86", ATTRS{idProduct}=="7523", SYMLINK+="imu_hi14", MODE="0666"
+
+# 注意：若以后接入第二只 CP210x 设备（如某些 GNSS/调试器也用此芯片）会抢名，
+# 届时查本适配器序列号并加条件：udevadm info -a -n /dev/ttyUSB0 | grep -m1 serial
+#   → 在规则行里追加 ATTRS{serial}=="XXXX"

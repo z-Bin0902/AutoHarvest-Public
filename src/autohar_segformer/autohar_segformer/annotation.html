@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AutoHarvest 四类人工标注</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,sans-serif;background:#f2f5f1;color:#24352b}
+header{background:#183e2c;color:#fff;padding:20px 28px}h1{font-size:24px;margin:0 0 8px}header p{margin:0;opacity:.85}
+main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;padding:20px}
+section,aside{background:#fff;border:1px solid #d7dfd6;border-radius:10px;padding:16px}
+select,input,button{font:inherit;padding:8px;border:1px solid #bac8bb;border-radius:6px}
+button{background:#edf3ed;cursor:pointer}button.primary{background:#246b44;color:white}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+canvas{display:block;width:100%;height:auto;background:#ddd;cursor:crosshair}
+.note{font-size:13px;color:#566b5c;line-height:1.7}.status{min-height:2em;color:#7d4200}
+aside h2{font-size:17px}.legend{margin:12px 0;padding:10px;border-left:6px solid var(--c);background:#f7f9f6}
+#identity{overflow-wrap:anywhere}.check{display:block;margin:12px 0;line-height:1.6}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+</style>
+<header><h1>AutoHarvest · 四类人工标注</h1><p>人工标注 / 原始 RGB · 逐点圈选可确认区域 · 未标像素保留未知</p></header>
+<main><section>
+<div class="toolbar"><select id="sample" aria-label="样本"></select><select id="label" aria-label="类别"></select>
+<select id="zoom" aria-label="放大图像"><option value="1">适合窗口</option><option value="1.5">放大 1.5 倍</option><option value="2">放大 2 倍</option><option value="3">放大 3 倍</option></select><button id="finish">完成多边形</button><button id="pointUndo">撤销顶点</button><button id="polygonUndo">撤销上一区域</button></div>
+<div style="overflow:auto;max-height:80vh"><canvas id="canvas" aria-label="原始图像标注画布"></canvas></div><p id="status" class="status"></p>
+<p class="note">单击画布添加顶点，至少 3 点后点击“完成多边形”。边界不清时只圈确定的内部，不猜遮挡部分。后画区域覆盖先画区域；选“未知 / 擦除”可恢复未知。轮廓是图像像素标注，不会投影成点云真值。</p>
+</section><aside>
+<h2>类别与边界约定</h2>
+<div class="legend" style="--c:#2ea043">0 · 未收获水稻<br><small>可确认的待收获稻株区域</small></div>
+<div class="legend" style="--c:#377eb8">1 · 道路<br><small>有场景依据的道路，平坦不等于道路</small></div>
+<div class="legend" style="--c:#e6ae2d">2 · 已收获区域<br><small>有作业/场景依据的残茬、秸秆或田面</small></div>
+<div class="legend" style="--c:#b446a0">3 · 其他<br><small>树木、杂草、田埂、动物、车辆、房屋等</small></div>
+<p class="note">未知 65535：无法判断、边界不清、未标注。不是第五类，也不自动归入“其他”。水稻类别不等于障碍物或通行许可。</p>
+<label>审核人 <input id="reviewer" aria-label="审核人" placeholder="姓名或可追溯代号" style="width:100%"></label>
+<label class="check"><input type="checkbox" id="reviewed">我已逐区域检查类别和边界；不确定部分保留未知。</label>
+<button class="primary" id="download">导出当前样本 JSON</button>
+<label class="note" style="display:block;margin-top:10px">恢复已导出的同样本标注<input id="restore" type="file" accept=".json" style="width:100%"></label>
+<p class="note">页面可离线使用。浏览器草稿仅作临时恢复，须导出 JSON 才能交付。未经审核的导出只算草稿，导入工具会拒绝其作为训练标签。</p>
+<h2>样本身份</h2><p id="identity" class="note"></p>
+<p class="note">样本用途与源状态见上方身份信息。没有自动预测或预填标签，源会话状态保持不变。验证候选不代表已建立地块独立的测试集。</p>
+</aside></main>
+<script>
+const bytes=Uint8Array.from(atob("__BUNDLE_BASE64__"),c=>c.charCodeAt(0));
+const data=JSON.parse(new TextDecoder().decode(bytes));
+const byId=id=>document.getElementById(id), canvas=byId("canvas"),ctx=canvas.getContext("2d");
+const names=["未收获水稻","道路","已收获区域","其他","未知 / 擦除"];
+const colors=["#2ea043","#377eb8","#e6ae2d","#b446a0","#5a5a5a"];
+let sample,image=new Image(),polygons=[],points=[],generation=0;
+for(const s of data.samples){const option=new Option(s.id+" · "+Math.floor((s.time_block_s[0]+s.time_block_s[1])/120)+" 分 "+((s.time_block_s[0]+s.time_block_s[1])/2%60)+" 秒附近",s.id);byId("sample").add(option);}
+[0,1,2,3,65535].forEach((id,i)=>byId("label").add(new Option(names[i],id)));
+function key(){return "autohar-human-"+sample.image_sha256}
+function status(message){byId("status").textContent=message;}
+function save(){byId("reviewed").checked=false;try{localStorage.setItem(key(),JSON.stringify(polygons));}catch(e){status("草稿缓存不可用，请及时导出 JSON。");}}
+function color(label){return colors[label===65535?4:label];}
+function trace(xy){ctx.beginPath();xy.forEach((p,i)=>i?ctx.lineTo(...p):ctx.moveTo(...p));}
+function render(){
+ ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0);
+ for(const p of polygons){trace(p.points);ctx.closePath();ctx.globalAlpha=.27;ctx.fillStyle=color(p.label);ctx.fill();ctx.globalAlpha=1;ctx.strokeStyle=color(p.label);ctx.lineWidth=3;ctx.stroke();}
+ if(points.length){trace(points);ctx.strokeStyle=color(Number(byId("label").value));ctx.lineWidth=3;ctx.stroke();
+ for(const p of points){ctx.beginPath();ctx.arc(...p,4,0,Math.PI*2);ctx.fillStyle="#fff";ctx.fill();}}
+ status("已完成 "+polygons.length+" 个区域；当前 "+points.length+" 个顶点。导出前请核对原始边界。");
+}
+async function select(){
+ const version=++generation;sample=data.samples.find(s=>s.id===byId("sample").value);
+ points=[];polygons=[];byId("reviewed").checked=false;
+ try{polygons=JSON.parse(localStorage.getItem(key())||"[]");}catch(e){}
+ image=new Image();const next=image;await new Promise((ok,bad)=>{next.onload=ok;next.onerror=bad;next.src=sample.data_url;});
+ if(version!==generation)return;
+ canvas.width=sample.width;canvas.height=sample.height;
+ const splitNames={development:"开发",train:"训练",validation:"验证候选",test:"测试候选"};
+ const cloudInfo=sample.source_points===undefined?"本批仅含图像，不含逐点标签。":"点云 "+sample.source_points+" 点，仅近时刻上下文，不保证精确投影。";
+ byId("identity").textContent=sample.id+" / "+sample.width+" × "+sample.height+" / 用途："+(splitNames[sample.split]||sample.split)+" / 源状态："+(sample.source_state||"未确认")+" / 图像源时刻 "+sample.camera_stamp_ns+" ns / "+cloudInfo+" SHA256 "+sample.image_sha256;
+ render();
+}
+canvas.addEventListener("click",e=>{
+ const r=canvas.getBoundingClientRect();points.push([Math.min(canvas.width-1,Math.max(0,Math.round((e.clientX-r.left)*canvas.width/r.width))),Math.min(canvas.height-1,Math.max(0,Math.round((e.clientY-r.top)*canvas.height/r.height)))]);
+ byId("reviewed").checked=false;render();
+});
+byId("finish").onclick=()=>{if(points.length<3)return status("至少需要 3 个顶点。");polygons.push({label:Number(byId("label").value),points});points=[];save();render();};
+byId("pointUndo").onclick=()=>{points.pop();byId("reviewed").checked=false;render();};
+byId("polygonUndo").onclick=()=>{polygons.pop();save();render();};
+byId("label").onchange=()=>{points=[];byId("reviewed").checked=false;render();};
+byId("sample").onchange=select;
+byId("zoom").onchange=()=>{canvas.style.width=(Number(byId("zoom").value)*100)+"%";};
+byId("download").onclick=()=>{
+ if(points.length)return status("请先完成或撤销正在圈选的区域。");
+ if(!polygons.length)return status("尚未圈选区域，不能导出标签。");
+ const reviewer=byId("reviewer").value.trim();
+ if(byId("reviewed").checked&&!reviewer)return status("审核导出需要填写审核人。");
+ const result={schema_version:1,taxonomy_id:data.taxonomy_id,sample_id:sample.id,image_sha256:sample.image_sha256,
+ source:"human_polygons",reviewed:byId("reviewed").checked,reviewer,reviewed_at:byId("reviewed").checked?new Date().toISOString():null,
+ width:sample.width,height:sample.height,polygons};
+ const url=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:"application/json"}));
+ const a=document.createElement("a");a.href=url;a.download=sample.id+".annotation.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ status(result.reviewed?"已导出人工审核标注；通过导入检查后生成掩膜。":"已导出未审核草稿，不能直接用于训练。");
+};
+byId("restore").onchange=async e=>{
+ try{const a=JSON.parse(await e.target.files[0].text());
+ if(a.sample_id!==sample.id||a.image_sha256!==sample.image_sha256||a.taxonomy_id!==data.taxonomy_id||a.source!=="human_polygons"||!Array.isArray(a.polygons))throw Error("身份或格式不符");
+ for(const p of a.polygons){if(![0,1,2,3,65535].includes(p.label)||!Array.isArray(p.points)||p.points.length<3||p.points.some(q=>q.length!==2||!q.every(Number.isFinite)||q[0]<0||q[1]<0||q[0]>=sample.width||q[1]>=sample.height))throw Error("多边形格式不符");}
+ polygons=a.polygons;points=[];byId("reviewer").value=a.reviewer||"";save();render();
+ }catch(error){status("恢复失败："+error.message);}e.target.value="";
+};
+select().catch(e=>status("图像加载失败："+e.message));
+</script></html>

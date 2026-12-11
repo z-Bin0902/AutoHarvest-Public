@@ -1,0 +1,67 @@
+{
+  "seed": 9817,
+  "batch": 8,
+  "warm_steps": 336,
+  "fine_steps": 168,
+  "public_initialization_sha256": "6ae39addd01de6b1b8bde2cf677d43a5cd733424b8d186de3f95d1c51fee23f9",
+  "cohort_sha256": "b87a0f48a379830d3d6302c350a37236064404fde6f1f0fbb18e890915f9fbe2",
+  "code_sha256": {
+    "run_experiment.py": "59d1ea377e2e234785d2f319ed5d965cf5dfe652170f2b6a242896d2233b5dc6",
+    "paper_model.py": "e88ff2b8f1e0c12b4f5136ccbe3873f48588d1a2f7ec9b0fceb0133457c47ced",
+    "metrics.py": "c0f5e419039562c626a42b1e30e7b7abcc194631e31626c89ecb2090b44bee77",
+    "prepare_cache.py": "d6b11970b9c25dd2826e7a95f483baca1e2f7766660f5114f73d4eb9663ee3b8"
+  },
+  "variants": {
+    "rgb": "RGB only",
+    "early": "point-level RGB + LiDAR MLP; masked averaging within patches",
+    "spatial": "early fusion with two-way local point/patch cross-attention",
+    "full": "spatial fusion and pose-guided warped history weighted by measured tracks"
+  },
+  "stages": "Identical optimizer-update budget for all cohorts. Frozen encoder warm-up then end-to-end fine tuning, including shared historical encoder in full.",
+  "validation": "All 370 southern work-area frames. Fixed final update. No threshold or checkpoint search. No northern heldout access.",
+  "metrics": "Typed boundary F1 at Euclidean 2 px tolerance on 416 x 320 letterboxed canvas. Threshold 0.5, micro counts per type, simple mean across present types. Unknown excluded.",
+  "train_settings": {
+    "optimizer": "AdamW",
+    "warm_head_lr": 0.0008,
+    "fine_head_lr": 0.0003,
+    "fine_encoder_lr": 4e-05,
+    "weight_decay": 0.01,
+    "gradient_norm_clip": 2.0,
+    "augmentation": "none in the fixed pilot",
+    "precision": "CUDA mixed FP16"
+  },
+  "runs": [
+    [
+      "rgb",
+      "all_train"
+    ],
+    [
+      "early",
+      "all_train"
+    ],
+    [
+      "spatial",
+      "all_train"
+    ],
+    [
+      "full",
+      "all_train"
+    ],
+    [
+      "full",
+      "east_400"
+    ],
+    [
+      "full",
+      "east_more_same"
+    ],
+    [
+      "full",
+      "east_plus_west"
+    ],
+    [
+      "full",
+      "all_october"
+    ]
+  ]
+}

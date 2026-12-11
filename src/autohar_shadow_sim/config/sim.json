@@ -1,0 +1,9 @@
+{
+  "schema": "autohar.shadow_sim.config.v2",
+  "base_root": "/home/router/Data/ws_AutoHar_v2.0/data/semantic_mapping",
+  "base_config": "/home/router/Data/ws_AutoHar_v2.0/data/shadow_sim/config/applied/20261031T020732Z/run.json",
+  "saved_run": "/home/router/Data/semantic_mapping_video_20261027T124205Z/results/full_37min",
+  "mode_note": "Shadow mode: the recorded vehicle keeps its recorded motion; planner and controller re-anchor to the actual pose every tick. Virtual commands are visualised and logged, never sent.",
+  "algorithm": "Shared autohar_planning_core/config/planning.json (identical to the vehicle runtime). Add a section here only for an explicit study override.",
+  "sim_mission": "first_corner"
+}

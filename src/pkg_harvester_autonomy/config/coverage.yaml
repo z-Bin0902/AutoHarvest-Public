@@ -1,0 +1,117 @@
+# Coverage params (Stage 6, Omega turns, FollowPath execution).
+#
+# FRAME: field is in the "map" frame. map->odom is provided by slam_toolbox
+# (run slam.launch.py); slam sets the map origin at the robot spawn,
+# so at startup map ~= odom ~= robot spawn. Field origin set so robot (map 0,0) sits
+# at the start of swath 0 (field-local u=headland, v=swath_width/2).
+#
+# Omega turns need a deep headland (~18.4 m bulb at R=6.5, headland 20) -> run on
+# worlds/coverage_field.sdf (flat ground + perimeter fence for SLAM features).
+
+coverage_mission:             # primary: smooth Omega coverage via FollowPath
+  ros__parameters:
+    use_sim_time: true
+    frame_id: map
+    controller_id: FollowPath
+    goal_checker_id: goal_checker
+    startup_delay: 5.0
+    goal_spacing: 2.5
+    header_topic: /header_lift_position_controller/commands
+    header_down: 0.0
+    header_up: 0.524
+    header_settle: 2.0
+    field:
+      origin_x: -20.0
+      origin_y: -1.425
+      length: 80.0
+      width: 23.5
+      angle: 0.0
+    coverage:
+      swath_width: 2.85
+      overlap: 0.10
+      headland: 20.0
+      turning_radius: 6.5
+      start_left: true
+      point_spacing: 1.0
+      turn_spacing: 0.5
+      turn_style: omega
+
+coverage_navigator:           # secondary: publish path only (NavigateThroughPoses)
+  ros__parameters:
+    use_sim_time: true
+    frame_id: map
+    action_name: navigate_through_poses
+    auto_start: false
+    auto_start_delay: 5.0
+    field:
+      origin_x: -20.0
+      origin_y: -1.425
+      length: 80.0
+      width: 23.5
+      angle: 0.0
+    coverage:
+      swath_width: 2.85
+      overlap: 0.10
+      headland: 20.0
+      turning_radius: 6.5
+      start_left: true
+      point_spacing: 1.0
+      turn_spacing: 0.5
+      turn_style: omega
+
+coverage_bt:                  # mission-layer behavior tree (py_trees) — same field as coverage_mission
+  ros__parameters:
+    use_sim_time: true
+    frame_id: map
+    header_topic: /header_lift_position_controller/commands
+    header_up: 0.524
+    header_down: 0.0
+    header_settle: 2.0
+    goal_spacing: 2.5
+    field:
+      origin_x: -20.0
+      origin_y: -1.425
+      length: 80.0
+      width: 23.5
+      angle: 0.0
+    coverage:
+      swath_width: 2.85
+      overlap: 0.10
+      headland: 20.0
+      turning_radius: 6.5
+      start_left: true
+      point_spacing: 2.0
+      turn_spacing: 1.0
+      turn_style: omega
+
+local_planner:                # component A: progress-indexed window -> MPPI
+  ros__parameters:
+    use_sim_time: true
+    frame_id: map
+    robot_frame: base_footprint
+    action_name: follow_path
+    controller_id: FollowPath
+    goal_checker_id: goal_checker
+    window_length: 12.0
+    refresh_distance: 6.0
+    search_ahead: 5.0
+    control_rate: 5.0
+    startup_delay: 5.0
+    header_topic: /header_lift_position_controller/commands
+    header_up: 0.524
+    header_down: 0.0
+    field:
+      origin_x: -20.0
+      origin_y: -1.425
+      length: 80.0
+      width: 23.5
+      angle: 0.0
+    coverage:
+      swath_width: 2.85
+      overlap: 0.10
+      headland: 20.0
+      turning_radius: 6.5
+      start_left: true
+      point_spacing: 1.0
+      turn_spacing: 0.5
+      turn_style: omega

@@ -1,0 +1,140 @@
+<?xml version="1.0"?>
+<!-- Sensor frames + low-poly visual placeholders.
+     SHARED between simulation and real hardware. This file defines ONLY the
+     kinematic sensor frames (links + fixed joints). The Gazebo sensor plugin
+     configs live in pkg_harvester_simulation/urdf/sensors_gz.xacro and attach
+     to these frames by name (<gazebo reference="lidar_link"> etc.).
+
+     Mount origins are NO LONGER hand-coded here: they load from
+     pkg_harvester_description/config/extrinsics.yaml (single source of truth
+     for sim + real), so the camera<->LiDAR extrinsic calibration writes the
+     numbers in one place and both sim and real pick them up.
+
+     Frames defined:
+       lidar_link            top-of-cabin LiDAR
+       imu_link              flush under the LiDAR base (combo unit)
+       camera_link           cabin front, mechanical mount (X forward)
+       camera_optical_link   REP-103 optical convention (Z forward)
+       gps_link              co-located with cabin origin (GNSS combo
+                             output lever-armed here in the receiver) -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===== Mount extrinsics: single source of truth ===== -->
+  <!-- $(find ...) resolves to the install/share path; load_yaml then reads it.
+       Two-step form keeps substitution ($(...)) and expression (${...}) phases
+       unambiguous. -->
+  <xacro:property name="ext_yaml"
+                  value="$(find pkg_harvester_description)/config/extrinsics.yaml"/>
+  <xacro:property name="ext" value="${xacro.load_yaml(ext_yaml)}"/>
+
+  <!-- ===== Materials ===== -->
+  <material name="sensor_black"><color rgba="0.10 0.10 0.10 1"/></material>
+  <material name="sensor_red">  <color rgba="0.80 0.10 0.10 1"/></material>
+  <material name="sensor_gray"> <color rgba="0.50 0.50 0.50 1"/></material>
+  <material name="sensor_white"><color rgba="0.95 0.95 0.95 1"/></material>
+
+  <!-- ===== Helper: small inertial block for visual-only sensor links ===== -->
+  <xacro:macro name="sensor_inertial" params="mass">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="1e-5" ixy="0" ixz="0" iyy="1e-5" iyz="0" izz="1e-5"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- ============================================================ -->
+  <!-- LiDAR                                                         -->
+  <!-- ============================================================ -->
+  <link name="lidar_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.08" length="0.10"/>
+      </geometry>
+      <material name="sensor_black"/>
+    </visual>
+    <xacro:sensor_inertial mass="0.5"/>
+  </link>
+  <joint name="lidar_joint" type="fixed">
+    <!-- origin from extrinsics.yaml. Legacy sim mount: cabin-roof front edge,
+         raised above the roof plane so rear-going beams clear the roof,
+         pitched ~10 deg down. After calibration this is rewritten. -->
+    <origin xyz="${ext['lidar']['xyz']}" rpy="${ext['lidar']['rpy']}"/>
+    <parent link="cabin_body"/>
+    <child link="lidar_link"/>
+  </joint>
+
+  <!-- ============================================================ -->
+  <!-- IMU                                                           -->
+  <!-- ============================================================ -->
+  <link name="imu_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.08 0.08 0.04"/>
+      </geometry>
+      <material name="sensor_red"/>
+    </visual>
+    <xacro:sensor_inertial mass="0.05"/>
+  </link>
+  <joint name="imu_joint" type="fixed">
+    <!-- origin from extrinsics.yaml (combo mount: flush below the LiDAR base) -->
+    <origin xyz="${ext['imu']['xyz']}" rpy="${ext['imu']['rpy']}"/>
+    <parent link="cabin_body"/>
+    <child link="imu_link"/>
+  </joint>
+
+  <!-- ============================================================ -->
+  <!-- Camera (mechanical mount, X forward)                          -->
+  <!-- ============================================================ -->
+  <link name="camera_link">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.18 0.06 0.06"/>
+      </geometry>
+      <material name="sensor_gray"/>
+    </visual>
+    <xacro:sensor_inertial mass="0.1"/>
+  </link>
+  <joint name="camera_joint" type="fixed">
+    <!-- The cabin-relative camera pose composes the LiDAR joint origin
+         with the physical camera pose from the adopted field extrinsics. -->
+    <origin xyz="${ext['camera']['xyz']}" rpy="${ext['camera']['rpy']}"/>
+    <parent link="cabin_body"/>
+    <child link="camera_link"/>
+  </joint>
+
+  <!-- REP-103 optical frame: Z forward, X right, Y down.
+       Rotation from mechanical (X forward) is rpy=(-pi/2, 0, -pi/2).
+       This is a FIXED convention, not a calibration result. -->
+  <link name="camera_optical_link"/>
+  <joint name="camera_optical_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="-1.5707963267948966 0 -1.5707963267948966"/>
+    <parent link="camera_link"/>
+    <child link="camera_optical_link"/>
+  </joint>
+
+  <!-- ============================================================ -->
+  <!-- GPS / GNSS reference point                                    -->
+  <!-- Logical reference at cabin_body origin (NOT the physical       -->
+  <!-- antenna). Real antenna is on the roof; the receiver upstream   -->
+  <!-- applies a lever-arm so its output is referenced here.          -->
+  <!-- ============================================================ -->
+  <link name="gps_link">
+    <visual>
+      <origin xyz="0 0 0.06" rpy="0 0 0"/>
+      <geometry>
+        <cylinder radius="0.03" length="0.12"/>
+      </geometry>
+      <material name="sensor_white"/>
+    </visual>
+    <xacro:sensor_inertial mass="0.1"/>
+  </link>
+  <joint name="gps_joint" type="fixed">
+    <origin xyz="${ext['gps']['xyz']}" rpy="${ext['gps']['rpy']}"/>
+    <parent link="cabin_body"/>
+    <child link="gps_link"/>
+  </joint>
+
+</robot>

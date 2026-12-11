@@ -1,0 +1,126 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Views
+    Name: Views
+
+Visualization Manager:
+  Class: ""
+
+  Displays:
+    # ---- Online satellite tiles (rviz_satellite plugin) ----
+    # IMPORTANT field names:
+    #   * Object URI (with space) -- NOT "Tile URL"
+    #   * URL placeholders: {z}=zoom, {x}=col, {y}=row
+    # ArcGIS World Imagery uses {z}/{y}/{x} order (note y before x!),
+    # OSM uses {z}/{x}/{y}. Pick the URL that matches the source.
+    - Class: rviz_satellite/AerialMap
+      Name: AerialMap
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /gps/fix
+      Object URI: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+      Zoom: 17
+      Blocks: 8
+      Alpha: 1.0
+      Draw Behind: true
+
+    # ---- Grid (5 m spacing, sanity reference) ----
+    - Class: rviz_default_plugins/Grid
+      Name: Grid (5 m)
+      Enabled: true
+      Reference Frame: map
+      Plane: XY
+      Plane Cell Count: 20
+      Cell Size: 5
+      Color: 80; 80; 80
+      Line Style:
+        Line Width: 0.03
+        Value: Lines
+
+    # ---- Robot mesh ----
+    - Class: rviz_default_plugins/RobotModel
+      Name: RobotModel
+      Enabled: true
+      Description Source: Topic
+      Description Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Reliable
+        Value: /robot_description
+      Visual Enabled: true
+
+    # ---- TF axes for key sensor frames ----
+    - Class: rviz_default_plugins/TF
+      Name: TF
+      Enabled: true
+      Marker Scale: 1.5
+      Show Arrows: false
+      Show Axes: true
+      Show Names: true
+      Frame Timeout: 15
+      Frames:
+        All Enabled: false
+        base_footprint: {Enabled: true}
+        base_link:      {Enabled: true}
+        lidar_link:     {Enabled: true}
+        imu_link:       {Enabled: true}
+        gps_link:       {Enabled: true}
+        camera_link:    {Enabled: true}
+
+    # ---- LiDAR scan ----
+    - Class: rviz_default_plugins/LaserScan
+      Name: LaserScan
+      Enabled: true
+      Topic:
+        Depth: 5
+        Durability Policy: Volatile
+        History Policy: Keep Last
+        Reliability Policy: Best Effort
+        Value: /scan
+      Color: 255; 80; 0
+      Size (m): 0.15
+      Style: Flat Squares
+      Decay Time: 0
+
+  Enabled: true
+
+  Global Options:
+    Background Color: 40; 40; 50
+    Fixed Frame: map
+    Frame Rate: 30
+
+  Name: root
+
+  Tools:
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+
+  Value: true
+
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 50
+      Focal Point: {X: 0, Y: 0, Z: 0}
+      Name: Current View
+      Near Clip Distance: 0.01
+      Pitch: 1.4    # near top-down
+      Target Frame: map
+      Value: Orbit (rviz)
+      Yaw: 0
+
+Window Geometry:
+  Displays:
+    collapsed: false
+  Height: 900
+  Hide Left Dock: false
+  Hide Right Dock: false
+  Width: 1440

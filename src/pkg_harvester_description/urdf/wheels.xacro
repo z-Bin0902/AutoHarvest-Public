@@ -1,0 +1,156 @@
+<?xml version="1.0"?>
+<!-- 4 wheels (2 front drive + 2 rear steered) and 2 rear steering knuckles.
+     Uses xacro:macro per wheel type; ``mirror`` is +1 for the left side, -1
+     for the right. Inertia values are taken from the left side and mirrored
+     via off-diagonal sign flips; SW originally produced ~1e-4-level noise
+     between sides, which is smoothed out here. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ============================================================ -->
+  <!-- Front drive wheel (continuous joint about chassis Y)          -->
+  <!-- ============================================================ -->
+  <xacro:macro name="drive_wheel" params="side mirror">
+    <link name="drive_wheel_${side}">
+      <inertial>
+        <origin xyz="0 ${0.0210041739805944 * mirror} 0" rpy="0 0 0"/>
+        <mass value="301.899561229829"/>
+        <inertia ixx="34.4040942710306"
+                 ixy="${0.000175341547527577 * mirror}"
+                 ixz="${0.00440282963469473 * mirror}"
+                 iyy="58.7592411686236"
+                 iyz="${9.03544864600567E-05 * mirror}"
+                 izz="34.3962092325016"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://${pkg}/meshes/visual/drive_wheel_${side}.STL"/>
+        </geometry>
+        <material name="harvester_white"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry>
+          <cylinder radius="0.5470" length="0.4850"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="drive_${side}_joint" type="continuous">
+      <origin xyz="1.43324116138999 ${1.01 * mirror} 0.547" rpy="0 0 0"/>
+      <parent link="chassis_frame"/>
+      <child link="drive_wheel_${side}"/>
+      <axis xyz="0 1 0"/>
+      <!-- Low static friction: parks the wheel at spawn but a controller
+           (~hundreds of N*m) can still drive it. -->
+      <dynamics damping="2.0" friction="10.0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ============================================================ -->
+  <!-- Rear steering knuckle (revolute, ~2 deg kingpin tilt)         -->
+  <!-- ============================================================ -->
+  <xacro:macro name="steer_knuckle" params="side mirror limit_lo limit_hi">
+    <link name="steer_knuckle_${side}">
+      <inertial>
+        <origin xyz="0 ${0.0323585594592763 * mirror} -0.142090678992827" rpy="0 0 0"/>
+        <mass value="0.844724042769707"/>
+        <inertia ixx="0.00413507043484919"
+                 ixy="0"
+                 ixz="0"
+                 iyy="0.00330496726545278"
+                 iyz="${0.000911893303728292 * mirror}"
+                 izz="0.0016706231819599"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://${pkg}/meshes/visual/steer_knuckle_${side}.STL"/>
+        </geometry>
+        <material name="harvester_white"/>
+      </visual>
+      <collision>
+        <origin xyz="0.0000 ${0.0368 * mirror} -0.1206" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.1300 0.1234 0.2428"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="steer_${side}_joint" type="revolute">
+      <origin xyz="-1.50324116139 ${0.688252172911279 * mirror} 0.493383207783789" rpy="0 0 0"/>
+      <parent link="chassis_frame"/>
+      <child link="steer_knuckle_${side}"/>
+      <!-- Steering axis: pure VERTICAL -Z (down). Keep the -Z sign (do NOT flip
+           to +Z). The 2 deg kingpin Y-tilt was REMOVED: its L/R-mirrored sign
+           made steering both knuckles by the same angle JACK one rear wheel up
+           off the ground (kingpin jacking), so only one rear wheel rolled and the
+           skidding/lifted one dragged the vehicle the wrong way. A vertical axis
+           steers both wheels with no height change -> both stay grounded + roll. -->
+      <axis xyz="0 0 -1"/>
+      <limit lower="${limit_lo}" upper="${limit_hi}" effort="500" velocity="3.0"/>
+      <!-- Low friction/damping: the steering axis is now VERTICAL (kingpin tilt
+           removed), so gravity exerts no torque about it -> no drift to fight.
+           The old 200 N*m friction made the position-commanded joint STICKY (it
+           jammed against a limit and would not return), causing asymmetric,
+           untrackable steering. Light damping only, for servo stability. -->
+      <dynamics damping="1.0" friction="0.1"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ============================================================ -->
+  <!-- Rear wheel (continuous), child of its steering knuckle        -->
+  <!-- ============================================================ -->
+  <xacro:macro name="steer_wheel" params="side mirror">
+    <link name="steer_wheel_${side}">
+      <inertial>
+        <origin xyz="${0.000144906985593746 * mirror} ${0.0278805230786154 * mirror} 0.000622144934508018" rpy="0 0 0"/>
+        <mass value="10.0113169274706"/>
+        <inertia ixx="0.467823960373419"
+                 ixy="${-3.18883101108124E-05 * mirror}"
+                 ixz="${-0.00032745625316403 * mirror}"
+                 iyy="0.859900848767856"
+                 iyz="${0.0138072184114652 * mirror}"
+                 izz="0.468535735417488"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://${pkg}/meshes/visual/steer_wheel_${side}.STL"/>
+        </geometry>
+        <material name="harvester_white"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="1.5708 0 0"/>
+        <geometry>
+          <cylinder radius="0.3170" length="0.2550"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="wheel_${side}_joint" type="continuous">
+      <origin xyz="0 ${0.111217946243455 * mirror} -0.176225901709674" rpy="0 0 0"/>
+      <parent link="steer_knuckle_${side}"/>
+      <child link="steer_wheel_${side}"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="2.0" friction="5.0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- ============================================================ -->
+  <!-- Instantiate                                                    -->
+  <!-- ============================================================ -->
+  <xacro:drive_wheel side="fl" mirror="1"/>
+  <xacro:drive_wheel side="fr" mirror="-1"/>
+
+  <!-- Symmetric steer limits both sides (+/-0.60 rad). The Ackermann inner/outer
+       angle difference is produced by the controller (alpha_l vs alpha_r), NOT by
+       asymmetric joint limits, which just made the two wheels max out at
+       different angles, breaking symmetric path tracking. -->
+  <xacro:steer_knuckle side="rl" mirror="1"  limit_lo="-0.60" limit_hi="0.60"/>
+  <xacro:steer_knuckle side="rr" mirror="-1" limit_lo="-0.60" limit_hi="0.60"/>
+
+  <xacro:steer_wheel side="rl" mirror="1"/>
+  <xacro:steer_wheel side="rr" mirror="-1"/>
+
+</robot>

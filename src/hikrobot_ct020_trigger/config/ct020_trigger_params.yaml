@@ -1,0 +1,28 @@
+ct020_gpio_trigger:
+  ros__parameters:
+    # 实机验收频率只允许 10/15/20/30 Hz。
+    frequency_hz: 10.0
+    pulse_width_us: 1000
+    # 超过 10 ms 的旧时隙直接跳过，禁止临近下一周期补发造成短间隔双脉冲。
+    # 正式 launch 还强制 exposure_time_us + max_lateness_us < 触发周期；
+    # 30 Hz / 10 ms 曝光下，最短相邻曝光沿间隔仍大于 23.3 ms。
+    max_lateness_us: 10000
+
+    # 当前唯一批准线路：J25 pin6 DO_40V_3。
+    gpio_chip: "gpiochip1"
+    gpio_line: 9
+    idle_value: 0
+    active_value: 1
+    source_id: "ct020_line0"
+
+    event_topic: "/camera/trigger_event"
+    camera_ready_topic: "/camera/hardware_trigger_ready"
+    require_camera_ready: true
+    start_enabled: true
+    start_delay_s: 0.25
+
+    diag_period_s: 1.0
+    event_queue_depth: 256
+    clock_step_threshold_ns: 5000000
+    # eth1 IRQ 当前集中在 CPU0；把 GPIO 边沿线程固定到独立 CPU7。
+    cpu_affinity: 7

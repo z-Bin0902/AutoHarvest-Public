@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<?xml-model href="https://nobleo.github.io/ros2_launch_validation/ros2_launch.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+
+<!-- rviz2 -d $(ros2 pkg prefix - -share rviz_satellite)/launch/demo.rviz
+ros2 run rviz_satellite_demo publish_demo_data LATITUDE LONGITUDE -->
+
+<launch>
+    <node pkg="rviz2" exec="rviz2" args="-d $(find-pkg-share rviz_satellite)/demo/demo.rviz" />
+
+    <node pkg="rviz_satellite_demo" exec="publish_demo_data" args="51.424 5.4943" />
+
+    <!-- ENU aligned reference frame needs to be present -->
+    <node pkg="tf2_ros" exec="static_transform_publisher" args="--frame-id map --child-frame-id gps_sensor" />
+
+</launch>

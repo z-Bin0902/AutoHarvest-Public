@@ -1,0 +1,11 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 50
+    c8_track_controller:
+      type: pkg_harvester_c8_control/TrackCommandController
+
+c8_track_controller:
+  ros__parameters:
+    left_joint: left_track_joint
+    right_joint: right_track_joint
+    command_timeout: 0.25

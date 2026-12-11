@@ -1,0 +1,155 @@
+schema_version: 1
+frame_id: harvest_enu
+# Set the local survey datum before field operation.
+geodetic_origin:
+- 0.0
+- 0.0
+- 0.0
+mount_pitch_deg: 13.0
+# Dual-antenna installation (receiver heading = vehicle heading + X; the receiver reports the MAIN antenna).
+# standard: main left, main->secondary = vehicle heading rotated 90 deg clockwise -> X = 90, constant 0.
+# swapped:  main right (recordings up to 2026-10-30, verified on 20261008: X = 268.9) -> X = 270, constant 180.
+# gnss_installation.resolve() derives gnss_heading_offset_deg / imu_to_left_antenna_m from the selected profile;
+# AUTOHAR_GNSS_INSTALLATION overrides the selection (harvest_bag sets it from the recording date).
+gnss_antenna_installation: standard
+gnss_installation_profiles:
+  standard:
+    heading_relation_deg: 90.0
+    imu_to_position_antenna_m: [0.013497063260631912, 0.605, -0.058462203887114164]   # left antenna C (1.33, -0.015, 2.98)
+  swapped:
+    heading_relation_deg: 270.0
+    imu_to_position_antenna_m: [0.013497063260631912, -0.595, -0.058462203887114164]  # right antenna C (1.33, -1.215, 2.98)
+gnss_heading_offset_deg: 0.0
+imu_clock_shift_s: -0.003
+imu_to_left_antenna_m:
+- 0.013497063260631912
+- 0.605
+- -0.058462203887114164
+lidar_in_imu_m:
+- 0.0
+- 0.0
+- -0.01
+lidar_to_imu_rotation:
+- 1
+- 0
+- 0
+- 0
+- 1
+- 0
+- 0
+- 0
+- 1
+input_lidar_frame: lidar_link
+imu_gap_limit_s: 0.003
+gnss_gap_limit_s: 0.45
+sample_period_s: 1.0
+max_points_per_scan: 4096
+range_m:
+- 0.5
+- 50.0
+voxel_m: 0.25
+map_cell_m: 0.5
+max_voxels: 2000000
+max_grid_cells: 4000000
+clear_confirmations: 3
+ray_budget: 512
+ray_max_range_m: 50.0
+stale_after_s: 30.0
+baseline_capture_window_s: 2.0
+baseline_before_s: null
+baseline_seed: ''
+self_filter:
+  enabled: true
+  frame: lidar_origin_vehicle_flu
+  boxes:
+  - min_m:
+    - -3.469446951953614e-16
+    - -1.9499999999999997
+    - -3.0
+    max_m:
+    - 2.200000000000003
+    - 3.0499999999999963
+    - -0.5
+annotations: ''
+origin_mode: first_fix
+reorder_buffer_s: 0.2
+pose_wait_s: 1.0
+max_pending_scans: 16
+fusion:
+  version: 1
+  imu_filter:
+    type: causal second-order Butterworth lowpass
+    cutoff_hz: 20.0
+    sample_rate_hz: 500.0
+    sos:
+    - - 0.013359200027856505
+      - 0.02671840005571301
+      - 0.013359200027856505
+      - 1.0
+      - -1.6474599810769768
+      - 0.7008967811884027
+    initial_condition: first real sample steady state, reset after each gap; warmup
+      before initialization
+    group_delay_at_1_and_5_hz_ms:
+    - 11.222720624860726
+    - 11.853765451509293
+    timestamps_shifted_to_hide_filter_delay: false
+    choice_basis: Separate 2-12s low-motion PSD contains substantial energy above
+      20Hz; one conservative cutoff, no outcome tuning
+    notch: false
+    acceleration_or_velocity_deadband: false
+  process_noise_density:
+    acc: 0.1
+    gyro: 0.01
+    acc_bias_rw: 0.001
+    gyro_bias_rw: 0.0001
+  measurement_std:
+    position_enu_m:
+    - 0.1
+    - 0.1
+    - 0.2
+    velocity_enu_mps:
+    - 0.1
+    - 0.1
+    - 0.15
+  initial_std:
+    position_m:
+    - 0.1
+    - 0.1
+    - 0.2
+    velocity_mps:
+    - 0.1
+    - 0.1
+    - 0.15
+    rotation_deg:
+    - 3.0
+    - 3.0
+    - 3.0
+    acc_bias_mps2:
+    - 0.2
+    - 0.2
+    - 0.2
+    gyro_bias_radps:
+    - 0.02
+    - 0.02
+    - 0.02
+  initialization: Same GNSS position/velocity, recorded IMU roll/pitch and dual-antenna
+    heading; zero initial biases; no moving-start zero-velocity assumption
+  initial_min_filter_warmup_after_plan_start_s: 0.5
+  lever_arm_imu_to_left_antenna_m:
+  - 0.013497063260631912
+  - 0.605
+  - -0.058462203887114164
+  vehicle_forward_in_imu:
+  - 0.9743700647852352
+  - 0.0
+  - 0.224951054343865
+  gnss_heading_usage: Initialization only; subsequent ESKF updates use position and
+    three-component velocity
+  imu_time_shift_ns: -3000000
+  gnss_time_shift_ns: 0
+  max_imu_gap_s: 0.003
+  nis_gate_dof6: 22.457744484825323
+  adaptation_enabled: false
+  zupt_or_nhc_enabled: false
+  lidar_or_camera_enabled: false
